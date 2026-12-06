@@ -15,7 +15,9 @@ BREAKING_JSON="$(go tool oasdiff breaking -f json "$OLD" ../spec/openapi.json)"
 BREAKING_COUNT="$(jq '[.[]? | select(.level == 3)] | length' <<<"${BREAKING_JSON:-[]}")"
 LOG="$(go tool oasdiff changelog -f markdown "$OLD" ../spec/openapi.json)"
 BREAKING="no"
-[ "$BREAKING_COUNT" -gt 0 ] && BREAKING="yes ($BREAKING_COUNT)"
+if [ "$BREAKING_COUNT" -gt 0 ]; then
+	BREAKING="yes ($BREAKING_COUNT)"
+fi
 
 echo "Breaking API changes: **$BREAKING**"
 echo
@@ -23,5 +25,9 @@ if [ -z "$LOG" ] || grep -q "No changes detected" <<<"$LOG"; then
 	echo "No API changes; only the DevLake version changed."
 else
 	printf '%s\n' "$LOG" | head -c 50000
-	[ "${#LOG}" -gt 50000 ] && printf '\n\n_Changelog truncated._\n'
+	# Use if, not `[ ] && ...`: as the last command, a false test would
+	# become the script's exit status and fail the calling workflow step.
+	if [ "${#LOG}" -gt 50000 ]; then
+		printf '\n\n_Changelog truncated._\n'
+	fi
 fi
