@@ -721,8 +721,10 @@ type AuthAPIKey struct {
 
 // AuthMethods defines model for auth.Methods.
 type AuthMethods struct {
-	ApiKey    *AuthAPIKey         `json:"apiKey,omitempty"`
-	Providers *[]AuthProviderInfo `json:"providers,omitempty"`
+	// AccessRequestUrl AccessRequestURL tells rejected users where to request access.
+	AccessRequestUrl *string             `json:"accessRequestUrl,omitempty"`
+	ApiKey           *AuthAPIKey         `json:"apiKey,omitempty"`
+	Providers        *[]AuthProviderInfo `json:"providers,omitempty"`
 }
 
 // AuthProviderInfo defines model for auth.ProviderInfo.
@@ -853,6 +855,34 @@ type CustomizeTasksOptions struct {
 	TransformationRules *[]TasksMappingRules `json:"transformationRules,omitempty"`
 }
 
+// DatadogApiPutScopesReqBody defines model for datadog_api.PutScopesReqBody.
+type DatadogApiPutScopesReqBody struct {
+	Data *[]DatadogModelsIncidentType `json:"data,omitempty"`
+}
+
+// DatadogApiScopeDetail defines model for datadog_api.ScopeDetail.
+type DatadogApiScopeDetail struct {
+	Blueprints  *[]ModelsBlueprint         `json:"blueprints,omitempty"`
+	Scope       *DatadogModelsIncidentType `json:"scope,omitempty"`
+	ScopeConfig *ModelsDatadogScopeConfig  `json:"scopeConfig,omitempty"`
+}
+
+// DatadogModelsIncidentType defines model for datadog_models.IncidentType.
+type DatadogModelsIncidentType struct {
+	ConnectionId int     `json:"connectionId"`
+	CreatedAt    *string `json:"createdAt,omitempty"`
+
+	// CreatedDate CreatedDate is when the type was created in Datadog, as opposed to
+	// when DevLake first saw it.
+	CreatedDate   *string `json:"createdDate,omitempty"`
+	Id            *string `json:"id,omitempty"`
+	IsDefault     *bool   `json:"isDefault,omitempty"`
+	Name          *string `json:"name,omitempty"`
+	Prefix        *string `json:"prefix,omitempty"`
+	ScopeConfigId *int    `json:"scopeConfigId,omitempty"`
+	UpdatedAt     *string `json:"updatedAt,omitempty"`
+}
+
 // GinH defines model for gin.H.
 type GinH map[string]any
 
@@ -930,9 +960,19 @@ type HttpHeader map[string][]string
 
 // IncidentioApiScopeDetail defines model for incidentio_api.ScopeDetail.
 type IncidentioApiScopeDetail struct {
-	Blueprints  *[]ModelsBlueprint           `json:"blueprints,omitempty"`
-	Scope       *ModelsIncidentType          `json:"scope,omitempty"`
-	ScopeConfig *ModelsIncidentioScopeConfig `json:"scopeConfig,omitempty"`
+	Blueprints  *[]ModelsBlueprint            `json:"blueprints,omitempty"`
+	Scope       *IncidentioModelsIncidentType `json:"scope,omitempty"`
+	ScopeConfig *ModelsIncidentioScopeConfig  `json:"scopeConfig,omitempty"`
+}
+
+// IncidentioModelsIncidentType defines model for incidentio_models.IncidentType.
+type IncidentioModelsIncidentType struct {
+	ConnectionId  int     `json:"connectionId"`
+	CreatedAt     *string `json:"createdAt,omitempty"`
+	Id            *string `json:"id,omitempty"`
+	Name          *string `json:"name,omitempty"`
+	ScopeConfigId *int    `json:"scopeConfigId,omitempty"`
+	UpdatedAt     *string `json:"updatedAt,omitempty"`
 }
 
 // JenkinsApiPutScopesReqBody defines model for jenkins_api.PutScopesReqBody.
@@ -1547,6 +1587,65 @@ type ModelsCommitUrlPattern struct {
 	Regex   *string `json:"regex,omitempty"`
 }
 
+// ModelsDatadogConn defines model for models.DatadogConn.
+type ModelsDatadogConn struct {
+	ApiKey           string  `json:"apiKey"`
+	ApplicationKey   string  `json:"applicationKey"`
+	Endpoint         string  `json:"endpoint"`
+	Proxy            *string `json:"proxy,omitempty"`
+	RateLimitPerHour *int    `json:"rateLimitPerHour,omitempty"`
+
+	// WebUrl WebUrl is the organization's Datadog UI origin, e.g.
+	// https://app.datadoghq.com. The API returns no incident permalink, so
+	// this is what makes a domain issue clickable. Optional.
+	WebUrl *string `json:"webUrl,omitempty"`
+}
+
+// ModelsDatadogConnection defines model for models.DatadogConnection.
+type ModelsDatadogConnection struct {
+	ApiKey           string  `json:"apiKey"`
+	ApplicationKey   string  `json:"applicationKey"`
+	CreatedAt        *string `json:"createdAt,omitempty"`
+	Endpoint         string  `json:"endpoint"`
+	Id               *int    `json:"id,omitempty"`
+	Name             string  `json:"name"`
+	Proxy            *string `json:"proxy,omitempty"`
+	RateLimitPerHour *int    `json:"rateLimitPerHour,omitempty"`
+	UpdatedAt        *string `json:"updatedAt,omitempty"`
+
+	// WebUrl WebUrl is the organization's Datadog UI origin, e.g.
+	// https://app.datadoghq.com. The API returns no incident permalink, so
+	// this is what makes a domain issue clickable. Optional.
+	WebUrl *string `json:"webUrl,omitempty"`
+}
+
+// ModelsDatadogScopeConfig defines model for models.DatadogScopeConfig.
+type ModelsDatadogScopeConfig struct {
+	// ComponentField ComponentField names the Datadog incident custom field whose value
+	// becomes the domain issue's Component, e.g. "services" or a
+	// team-defined "area" field. Empty leaves Component unset.
+	ComponentField *string   `json:"componentField,omitempty"`
+	ConnectionId   int       `json:"connectionId"`
+	CreatedAt      *string   `json:"createdAt,omitempty"`
+	Entities       *[]string `json:"entities,omitempty"`
+	Id             *int      `json:"id,omitempty"`
+	Name           string    `json:"name"`
+
+	// SeverityField SeverityField overrides Datadog's native SEV severity with a custom
+	// field, for organizations that record judged impact separately from
+	// the severity a paging monitor assigned.
+	SeverityField *string `json:"severityField,omitempty"`
+	UpdatedAt     *string `json:"updatedAt,omitempty"`
+}
+
+// ModelsDsRemoteApiScopeListGithubComApacheDevlakePluginsDatadogModelsIncidentType defines model for models.DsRemoteApiScopeList-github_com_apache_devlake_plugins_datadog_models_IncidentType.
+type ModelsDsRemoteApiScopeListGithubComApacheDevlakePluginsDatadogModelsIncidentType struct {
+	Children *[]ModelsDsRemoteApiScopeListEntryGithubComApacheDevlakePluginsDatadogModelsIncidentType `json:"children,omitempty"`
+
+	// Count Count is the total number of matching scopes (search only, omitted if the plugin doesn't know it)
+	Count *int `json:"count,omitempty"`
+}
+
 // ModelsDsRemoteApiScopeListGithubComApacheDevlakePluginsOpsgenieModelsService defines model for models.DsRemoteApiScopeList-github_com_apache_devlake_plugins_opsgenie_models_Service.
 type ModelsDsRemoteApiScopeListGithubComApacheDevlakePluginsOpsgenieModelsService struct {
 	Children *[]ModelsDsRemoteApiScopeListEntryGithubComApacheDevlakePluginsOpsgenieModelsService `json:"children,omitempty"`
@@ -1657,6 +1756,16 @@ type ModelsDsRemoteApiScopeListModelsTempoTeam struct {
 
 	// Count Count is the total number of matching scopes (search only, omitted if the plugin doesn't know it)
 	Count *int `json:"count,omitempty"`
+}
+
+// ModelsDsRemoteApiScopeListEntryGithubComApacheDevlakePluginsDatadogModelsIncidentType defines model for models.DsRemoteApiScopeListEntry-github_com_apache_devlake_plugins_datadog_models_IncidentType.
+type ModelsDsRemoteApiScopeListEntryGithubComApacheDevlakePluginsDatadogModelsIncidentType struct {
+	Data     *DatadogModelsIncidentType `json:"data,omitempty"`
+	FullName *string                    `json:"fullName,omitempty"`
+	Id       *string                    `json:"id,omitempty"`
+	Name     *string                    `json:"name,omitempty"`
+	ParentId *string                    `json:"parentId,omitempty"`
+	Type     *string                    `json:"type,omitempty"`
 }
 
 // ModelsDsRemoteApiScopeListEntryGithubComApacheDevlakePluginsOpsgenieModelsService defines model for models.DsRemoteApiScopeListEntry-github_com_apache_devlake_plugins_opsgenie_models_Service.
@@ -2092,16 +2201,6 @@ type ModelsHours struct {
 	TotalEstimate *float32 `json:"totalEstimate,omitempty"`
 	TotalLeft     *float32 `json:"totalLeft,omitempty"`
 	TotalReal     *float32 `json:"totalReal,omitempty"`
-}
-
-// ModelsIncidentType defines model for models.IncidentType.
-type ModelsIncidentType struct {
-	ConnectionId  int     `json:"connectionId"`
-	CreatedAt     *string `json:"createdAt,omitempty"`
-	Id            *string `json:"id,omitempty"`
-	Name          *string `json:"name,omitempty"`
-	ScopeConfigId *int    `json:"scopeConfigId,omitempty"`
-	UpdatedAt     *string `json:"updatedAt,omitempty"`
 }
 
 // ModelsIncidentioConn defines model for models.IncidentioConn.
@@ -3503,6 +3602,12 @@ type GetAuthLoginParams struct {
 	ReturnUrl *string `form:"return_url,omitempty" json:"return_url,omitempty"`
 }
 
+// GetAuthSwitchAccountParams defines parameters for GetAuthSwitchAccount.
+type GetAuthSwitchAccountParams struct {
+	// Provider provider name (used when the logout hint cookie is missing)
+	Provider *string `form:"provider,omitempty" json:"provider,omitempty"`
+}
+
 // GetBlueprintsParams defines parameters for GetBlueprints.
 type GetBlueprintsParams struct {
 	// Enable enable
@@ -3990,6 +4095,63 @@ type PostPluginsCustomizeCsvfilesSprintsCsvMultipartBody struct {
 
 	// Incremental whether to save only new data
 	Incremental string `json:"incremental"`
+}
+
+// GetPluginsDatadogConnectionsConnectionIdRemoteScopesParams defines parameters for GetPluginsDatadogConnectionsConnectionIdRemoteScopes.
+type GetPluginsDatadogConnectionsConnectionIdRemoteScopesParams struct {
+	// GroupId group ID
+	GroupId *string `form:"groupId,omitempty" json:"groupId,omitempty"`
+
+	// PageToken page Token
+	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+}
+
+// GetPluginsDatadogConnectionsConnectionIdScopeConfigsParams defines parameters for GetPluginsDatadogConnectionsConnectionIdScopeConfigs.
+type GetPluginsDatadogConnectionsConnectionIdScopeConfigsParams struct {
+	// PageSize page size, default 50
+	PageSize *int `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Page page size, default 1
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
+}
+
+// GetPluginsDatadogConnectionsConnectionIdScopesParams defines parameters for GetPluginsDatadogConnectionsConnectionIdScopes.
+type GetPluginsDatadogConnectionsConnectionIdScopesParams struct {
+	// SearchTerm search term for scope name
+	SearchTerm *string `form:"searchTerm,omitempty" json:"searchTerm,omitempty"`
+
+	// PageSize page size, default 50
+	PageSize *int `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// Page page size, default 1
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
+
+	// Blueprints also return blueprints using these scopes as part of the payload
+	Blueprints *bool `form:"blueprints,omitempty" json:"blueprints,omitempty"`
+}
+
+// DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdParams defines parameters for DeletePluginsDatadogConnectionsConnectionIdScopesScopeId.
+type DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdParams struct {
+	// DeleteDataOnly Only delete the scope data, not the scope itself
+	DeleteDataOnly *bool `form:"delete_data_only,omitempty" json:"delete_data_only,omitempty"`
+}
+
+// GetPluginsDatadogConnectionsConnectionIdScopesScopeIdParams defines parameters for GetPluginsDatadogConnectionsConnectionIdScopesScopeId.
+type GetPluginsDatadogConnectionsConnectionIdScopesScopeIdParams struct {
+	// Blueprints also return blueprints using this scope as part of the payload
+	Blueprints *bool `form:"blueprints,omitempty" json:"blueprints,omitempty"`
+}
+
+// GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesParams defines parameters for GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopes.
+type GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesParams struct {
+	// Search search
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
+
+	// Page page number
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
+
+	// PageSize page size per page
+	PageSize *int `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 }
 
 // GetPluginsGhCopilotConnectionsConnectionIdRemoteScopesParams defines parameters for GetPluginsGhCopilotConnectionsConnectionIdRemoteScopes.
@@ -5117,6 +5279,27 @@ type PostPluginsCustomizeCsvfilesSprintsCsvMultipartRequestBody PostPluginsCusto
 // PostPluginsCustomizeTableFieldsJSONRequestBody defines body for PostPluginsCustomizeTableFields for application/json ContentType.
 type PostPluginsCustomizeTableFieldsJSONRequestBody = ApiField
 
+// PostPluginsDatadogConnectionsJSONRequestBody defines body for PostPluginsDatadogConnections for application/json ContentType.
+type PostPluginsDatadogConnectionsJSONRequestBody = ModelsDatadogConnection
+
+// PatchPluginsDatadogConnectionsConnectionIdJSONRequestBody defines body for PatchPluginsDatadogConnectionsConnectionId for application/json ContentType.
+type PatchPluginsDatadogConnectionsConnectionIdJSONRequestBody = ModelsDatadogConnection
+
+// PostPluginsDatadogConnectionsConnectionIdScopeConfigsJSONRequestBody defines body for PostPluginsDatadogConnectionsConnectionIdScopeConfigs for application/json ContentType.
+type PostPluginsDatadogConnectionsConnectionIdScopeConfigsJSONRequestBody = ModelsDatadogScopeConfig
+
+// PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdJSONRequestBody defines body for PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId for application/json ContentType.
+type PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdJSONRequestBody = ModelsDatadogScopeConfig
+
+// PutPluginsDatadogConnectionsConnectionIdScopesJSONRequestBody defines body for PutPluginsDatadogConnectionsConnectionIdScopes for application/json ContentType.
+type PutPluginsDatadogConnectionsConnectionIdScopesJSONRequestBody = DatadogApiPutScopesReqBody
+
+// PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdJSONRequestBody defines body for PatchPluginsDatadogConnectionsConnectionIdScopesScopeId for application/json ContentType.
+type PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdJSONRequestBody = DatadogModelsIncidentType
+
+// PostPluginsDatadogTestJSONRequestBody defines body for PostPluginsDatadogTest for application/json ContentType.
+type PostPluginsDatadogTestJSONRequestBody = ModelsDatadogConn
+
 // PostPluginsFeishuConnectionsJSONRequestBody defines body for PostPluginsFeishuConnections for application/json ContentType.
 type PostPluginsFeishuConnectionsJSONRequestBody = ModelsFeishuConnection
 
@@ -5208,7 +5391,7 @@ type PatchPluginsIncidentioConnectionsConnectionIdJSONRequestBody = ModelsIncide
 type PutPluginsIncidentioConnectionsConnectionIdScopesJSONRequestBody = ApiScopeReq
 
 // PatchPluginsIncidentioConnectionsConnectionIdScopesScopeIdJSONRequestBody defines body for PatchPluginsIncidentioConnectionsConnectionIdScopesScopeId for application/json ContentType.
-type PatchPluginsIncidentioConnectionsConnectionIdScopesScopeIdJSONRequestBody = ModelsIncidentType
+type PatchPluginsIncidentioConnectionsConnectionIdScopesScopeIdJSONRequestBody = IncidentioModelsIncidentType
 
 // PostPluginsIncidentioTestJSONRequestBody defines body for PostPluginsIncidentioTest for application/json ContentType.
 type PostPluginsIncidentioTestJSONRequestBody = ModelsIncidentioConn
@@ -5685,6 +5868,11 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /auth/methods (the `GetAuthMethods` operationId).
 	GetAuthMethods(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAuthSwitchAccount Sign out at the IdP to sign in with a different account
+	//
+	// Corresponds with GET /auth/switch-account (the `GetAuthSwitchAccount` operationId).
+	GetAuthSwitchAccount(ctx context.Context, params *GetAuthSwitchAccountParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetAuthUserinfo Current user
 	//
@@ -7372,6 +7560,200 @@ type ClientInterface interface {
 	//
 	// Corresponds with DELETE /plugins/customize/{table}/fields/{field} (the `DeletePluginsCustomizeTableFieldsField` operationId).
 	DeletePluginsCustomizeTableFieldsField(ctx context.Context, table string, field string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPluginsDatadogConnections list datadog connections
+	//
+	// List Datadog connections.
+	//
+	// Corresponds with GET /plugins/datadog/connections (the `GetPluginsDatadogConnections` operationId).
+	GetPluginsDatadogConnections(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostPluginsDatadogConnectionsWithBody create datadog connection
+	//
+	// Create Datadog connection.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /plugins/datadog/connections (the `PostPluginsDatadogConnections` operationId).
+	PostPluginsDatadogConnectionsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostPluginsDatadogConnections create datadog connection
+	//
+	// Create Datadog connection.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /plugins/datadog/connections (the `PostPluginsDatadogConnections` operationId).
+	PostPluginsDatadogConnections(ctx context.Context, body PostPluginsDatadogConnectionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeletePluginsDatadogConnectionsConnectionId delete datadog connection
+	//
+	// Delete Datadog connection.
+	//
+	// Corresponds with DELETE /plugins/datadog/connections/{connectionId} (the `DeletePluginsDatadogConnectionsConnectionId` operationId).
+	DeletePluginsDatadogConnectionsConnectionId(ctx context.Context, connectionId int, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPluginsDatadogConnectionsConnectionId get datadog connection
+	//
+	// Get Datadog connection.
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId} (the `GetPluginsDatadogConnectionsConnectionId` operationId).
+	GetPluginsDatadogConnectionsConnectionId(ctx context.Context, connectionId int, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PatchPluginsDatadogConnectionsConnectionIdWithBody patch datadog connection
+	//
+	// Patch Datadog connection.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /plugins/datadog/connections/{connectionId} (the `PatchPluginsDatadogConnectionsConnectionId` operationId).
+	PatchPluginsDatadogConnectionsConnectionIdWithBody(ctx context.Context, connectionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PatchPluginsDatadogConnectionsConnectionId patch datadog connection
+	//
+	// Patch Datadog connection.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /plugins/datadog/connections/{connectionId} (the `PatchPluginsDatadogConnectionsConnectionId` operationId).
+	PatchPluginsDatadogConnectionsConnectionId(ctx context.Context, connectionId int, body PatchPluginsDatadogConnectionsConnectionIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPluginsDatadogConnectionsConnectionIdRemoteScopes list all available scopes (incident types) for this connection
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId}/remote-scopes (the `GetPluginsDatadogConnectionsConnectionIdRemoteScopes` operationId).
+	GetPluginsDatadogConnectionsConnectionIdRemoteScopes(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdRemoteScopesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPluginsDatadogConnectionsConnectionIdScopeConfigs return all scope configs
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId}/scope-configs (the `GetPluginsDatadogConnectionsConnectionIdScopeConfigs` operationId).
+	GetPluginsDatadogConnectionsConnectionIdScopeConfigs(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdScopeConfigsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostPluginsDatadogConnectionsConnectionIdScopeConfigsWithBody create a scope config for the Datadog plugin
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /plugins/datadog/connections/{connectionId}/scope-configs (the `PostPluginsDatadogConnectionsConnectionIdScopeConfigs` operationId).
+	PostPluginsDatadogConnectionsConnectionIdScopeConfigsWithBody(ctx context.Context, connectionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostPluginsDatadogConnectionsConnectionIdScopeConfigs create a scope config for the Datadog plugin
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /plugins/datadog/connections/{connectionId}/scope-configs (the `PostPluginsDatadogConnectionsConnectionIdScopeConfigs` operationId).
+	PostPluginsDatadogConnectionsConnectionIdScopeConfigs(ctx context.Context, connectionId int, body PostPluginsDatadogConnectionsConnectionIdScopeConfigsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId delete a scope config
+	//
+	// Corresponds with DELETE /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+	DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId(ctx context.Context, connectionId int, scopeConfigId int, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId return one scope config
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+	GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId(ctx context.Context, connectionId int, scopeConfigId int, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithBody patch a scope config for the Datadog plugin
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+	PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithBody(ctx context.Context, connectionId int, scopeConfigId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId patch a scope config for the Datadog plugin
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+	PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId(ctx context.Context, connectionId int, scopeConfigId int, body PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutPluginsDatadogConnectionsConnectionIdScopesWithBody create or update datadog incident type
+	//
+	// Create or update datadog incident type.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /plugins/datadog/connections/{connectionId}/scopes (the `PutPluginsDatadogConnectionsConnectionIdScopes` operationId).
+	PutPluginsDatadogConnectionsConnectionIdScopesWithBody(ctx context.Context, connectionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutPluginsDatadogConnectionsConnectionIdScopes create or update datadog incident type
+	//
+	// Create or update datadog incident type.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /plugins/datadog/connections/{connectionId}/scopes (the `PutPluginsDatadogConnectionsConnectionIdScopes` operationId).
+	PutPluginsDatadogConnectionsConnectionIdScopes(ctx context.Context, connectionId int, body PutPluginsDatadogConnectionsConnectionIdScopesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPluginsDatadogConnectionsConnectionIdScopes get datadog incident types
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId}/scopes/ (the `GetPluginsDatadogConnectionsConnectionIdScopes` operationId).
+	GetPluginsDatadogConnectionsConnectionIdScopes(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdScopesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeletePluginsDatadogConnectionsConnectionIdScopesScopeId delete plugin data associated with the scope and optionally the scope itself
+	//
+	// delete data associated with plugin scope.
+	//
+	// Corresponds with DELETE /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `DeletePluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+	DeletePluginsDatadogConnectionsConnectionIdScopesScopeId(ctx context.Context, connectionId int, scopeId string, params *DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPluginsDatadogConnectionsConnectionIdScopesScopeId get one datadog incident type
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `GetPluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+	GetPluginsDatadogConnectionsConnectionIdScopesScopeId(ctx context.Context, connectionId int, scopeId string, params *GetPluginsDatadogConnectionsConnectionIdScopesScopeIdParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdWithBody patch to datadog incident type
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `PatchPluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+	PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdWithBody(ctx context.Context, connectionId int, scopeId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PatchPluginsDatadogConnectionsConnectionIdScopesScopeId patch to datadog incident type
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `PatchPluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+	PatchPluginsDatadogConnectionsConnectionIdScopesScopeId(ctx context.Context, connectionId int, scopeId string, body PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncState get one datadog incident type's latest sync state
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId}/scopes/{scopeId}/latest-sync-state (the `GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncState` operationId).
+	GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncState(ctx context.Context, connectionId int, scopeId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopes searches incident types by name
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId}/search-remote-scopes (the `GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopes` operationId).
+	GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopes(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostPluginsDatadogConnectionsConnectionIdTest test datadog connection
+	//
+	// Test Datadog Connection.
+	//
+	// Corresponds with POST /plugins/datadog/connections/{connectionId}/test (the `PostPluginsDatadogConnectionsConnectionIdTest` operationId).
+	PostPluginsDatadogConnectionsConnectionIdTest(ctx context.Context, connectionId int, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPluginsDatadogScopeConfigScopeConfigIdProjects return projects using a scope config
+	//
+	// Corresponds with GET /plugins/datadog/scope-config/{scopeConfigId}/projects (the `GetPluginsDatadogScopeConfigScopeConfigIdProjects` operationId).
+	GetPluginsDatadogScopeConfigScopeConfigIdProjects(ctx context.Context, scopeConfigId int, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostPluginsDatadogTestWithBody test datadog connection
+	//
+	// Test Datadog Connection.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /plugins/datadog/test (the `PostPluginsDatadogTest` operationId).
+	PostPluginsDatadogTestWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostPluginsDatadogTest test datadog connection
+	//
+	// Test Datadog Connection.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /plugins/datadog/test (the `PostPluginsDatadogTest` operationId).
+	PostPluginsDatadogTest(ctx context.Context, body PostPluginsDatadogTestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetPluginsFeishuConnections get all feishu connections
 	//
@@ -11620,6 +12002,21 @@ func (c *Client) GetAuthMethods(ctx context.Context, reqEditors ...RequestEditor
 	return c.Client.Do(req)
 }
 
+// GetAuthSwitchAccount Sign out at the IdP to sign in with a different account
+//
+// Corresponds with GET /auth/switch-account (the `GetAuthSwitchAccount` operationId).
+func (c *Client) GetAuthSwitchAccount(ctx context.Context, params *GetAuthSwitchAccountParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAuthSwitchAccountRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetAuthUserinfo Current user
 //
 // Corresponds with GET /auth/userinfo (the `GetAuthUserinfo` operationId).
@@ -15717,6 +16114,480 @@ func (c *Client) PostPluginsCustomizeTableFields(ctx context.Context, table stri
 // Corresponds with DELETE /plugins/customize/{table}/fields/{field} (the `DeletePluginsCustomizeTableFieldsField` operationId).
 func (c *Client) DeletePluginsCustomizeTableFieldsField(ctx context.Context, table string, field string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeletePluginsCustomizeTableFieldsFieldRequest(c.Server, table, field)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetPluginsDatadogConnections list datadog connections
+//
+// List Datadog connections.
+//
+// Corresponds with GET /plugins/datadog/connections (the `GetPluginsDatadogConnections` operationId).
+func (c *Client) GetPluginsDatadogConnections(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPluginsDatadogConnectionsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostPluginsDatadogConnectionsWithBody create datadog connection
+//
+// Create Datadog connection.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /plugins/datadog/connections (the `PostPluginsDatadogConnections` operationId).
+func (c *Client) PostPluginsDatadogConnectionsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostPluginsDatadogConnectionsRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostPluginsDatadogConnections create datadog connection
+//
+// Create Datadog connection.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /plugins/datadog/connections (the `PostPluginsDatadogConnections` operationId).
+func (c *Client) PostPluginsDatadogConnections(ctx context.Context, body PostPluginsDatadogConnectionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostPluginsDatadogConnectionsRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeletePluginsDatadogConnectionsConnectionId delete datadog connection
+//
+// Delete Datadog connection.
+//
+// Corresponds with DELETE /plugins/datadog/connections/{connectionId} (the `DeletePluginsDatadogConnectionsConnectionId` operationId).
+func (c *Client) DeletePluginsDatadogConnectionsConnectionId(ctx context.Context, connectionId int, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeletePluginsDatadogConnectionsConnectionIdRequest(c.Server, connectionId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetPluginsDatadogConnectionsConnectionId get datadog connection
+//
+// Get Datadog connection.
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId} (the `GetPluginsDatadogConnectionsConnectionId` operationId).
+func (c *Client) GetPluginsDatadogConnectionsConnectionId(ctx context.Context, connectionId int, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPluginsDatadogConnectionsConnectionIdRequest(c.Server, connectionId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PatchPluginsDatadogConnectionsConnectionIdWithBody patch datadog connection
+//
+// Patch Datadog connection.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /plugins/datadog/connections/{connectionId} (the `PatchPluginsDatadogConnectionsConnectionId` operationId).
+func (c *Client) PatchPluginsDatadogConnectionsConnectionIdWithBody(ctx context.Context, connectionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchPluginsDatadogConnectionsConnectionIdRequestWithBody(c.Server, connectionId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PatchPluginsDatadogConnectionsConnectionId patch datadog connection
+//
+// Patch Datadog connection.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /plugins/datadog/connections/{connectionId} (the `PatchPluginsDatadogConnectionsConnectionId` operationId).
+func (c *Client) PatchPluginsDatadogConnectionsConnectionId(ctx context.Context, connectionId int, body PatchPluginsDatadogConnectionsConnectionIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchPluginsDatadogConnectionsConnectionIdRequest(c.Server, connectionId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetPluginsDatadogConnectionsConnectionIdRemoteScopes list all available scopes (incident types) for this connection
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId}/remote-scopes (the `GetPluginsDatadogConnectionsConnectionIdRemoteScopes` operationId).
+func (c *Client) GetPluginsDatadogConnectionsConnectionIdRemoteScopes(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdRemoteScopesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPluginsDatadogConnectionsConnectionIdRemoteScopesRequest(c.Server, connectionId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetPluginsDatadogConnectionsConnectionIdScopeConfigs return all scope configs
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId}/scope-configs (the `GetPluginsDatadogConnectionsConnectionIdScopeConfigs` operationId).
+func (c *Client) GetPluginsDatadogConnectionsConnectionIdScopeConfigs(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdScopeConfigsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPluginsDatadogConnectionsConnectionIdScopeConfigsRequest(c.Server, connectionId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostPluginsDatadogConnectionsConnectionIdScopeConfigsWithBody create a scope config for the Datadog plugin
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /plugins/datadog/connections/{connectionId}/scope-configs (the `PostPluginsDatadogConnectionsConnectionIdScopeConfigs` operationId).
+func (c *Client) PostPluginsDatadogConnectionsConnectionIdScopeConfigsWithBody(ctx context.Context, connectionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostPluginsDatadogConnectionsConnectionIdScopeConfigsRequestWithBody(c.Server, connectionId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostPluginsDatadogConnectionsConnectionIdScopeConfigs create a scope config for the Datadog plugin
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /plugins/datadog/connections/{connectionId}/scope-configs (the `PostPluginsDatadogConnectionsConnectionIdScopeConfigs` operationId).
+func (c *Client) PostPluginsDatadogConnectionsConnectionIdScopeConfigs(ctx context.Context, connectionId int, body PostPluginsDatadogConnectionsConnectionIdScopeConfigsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostPluginsDatadogConnectionsConnectionIdScopeConfigsRequest(c.Server, connectionId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId delete a scope config
+//
+// Corresponds with DELETE /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+func (c *Client) DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId(ctx context.Context, connectionId int, scopeConfigId int, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdRequest(c.Server, connectionId, scopeConfigId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId return one scope config
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+func (c *Client) GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId(ctx context.Context, connectionId int, scopeConfigId int, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdRequest(c.Server, connectionId, scopeConfigId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithBody patch a scope config for the Datadog plugin
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+func (c *Client) PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithBody(ctx context.Context, connectionId int, scopeConfigId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdRequestWithBody(c.Server, connectionId, scopeConfigId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId patch a scope config for the Datadog plugin
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+func (c *Client) PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId(ctx context.Context, connectionId int, scopeConfigId int, body PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdRequest(c.Server, connectionId, scopeConfigId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutPluginsDatadogConnectionsConnectionIdScopesWithBody create or update datadog incident type
+//
+// Create or update datadog incident type.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /plugins/datadog/connections/{connectionId}/scopes (the `PutPluginsDatadogConnectionsConnectionIdScopes` operationId).
+func (c *Client) PutPluginsDatadogConnectionsConnectionIdScopesWithBody(ctx context.Context, connectionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutPluginsDatadogConnectionsConnectionIdScopesRequestWithBody(c.Server, connectionId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutPluginsDatadogConnectionsConnectionIdScopes create or update datadog incident type
+//
+// Create or update datadog incident type.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /plugins/datadog/connections/{connectionId}/scopes (the `PutPluginsDatadogConnectionsConnectionIdScopes` operationId).
+func (c *Client) PutPluginsDatadogConnectionsConnectionIdScopes(ctx context.Context, connectionId int, body PutPluginsDatadogConnectionsConnectionIdScopesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutPluginsDatadogConnectionsConnectionIdScopesRequest(c.Server, connectionId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetPluginsDatadogConnectionsConnectionIdScopes get datadog incident types
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId}/scopes/ (the `GetPluginsDatadogConnectionsConnectionIdScopes` operationId).
+func (c *Client) GetPluginsDatadogConnectionsConnectionIdScopes(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdScopesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPluginsDatadogConnectionsConnectionIdScopesRequest(c.Server, connectionId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeletePluginsDatadogConnectionsConnectionIdScopesScopeId delete plugin data associated with the scope and optionally the scope itself
+//
+// delete data associated with plugin scope.
+//
+// Corresponds with DELETE /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `DeletePluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+func (c *Client) DeletePluginsDatadogConnectionsConnectionIdScopesScopeId(ctx context.Context, connectionId int, scopeId string, params *DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeletePluginsDatadogConnectionsConnectionIdScopesScopeIdRequest(c.Server, connectionId, scopeId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetPluginsDatadogConnectionsConnectionIdScopesScopeId get one datadog incident type
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `GetPluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+func (c *Client) GetPluginsDatadogConnectionsConnectionIdScopesScopeId(ctx context.Context, connectionId int, scopeId string, params *GetPluginsDatadogConnectionsConnectionIdScopesScopeIdParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPluginsDatadogConnectionsConnectionIdScopesScopeIdRequest(c.Server, connectionId, scopeId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdWithBody patch to datadog incident type
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `PatchPluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+func (c *Client) PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdWithBody(ctx context.Context, connectionId int, scopeId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchPluginsDatadogConnectionsConnectionIdScopesScopeIdRequestWithBody(c.Server, connectionId, scopeId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PatchPluginsDatadogConnectionsConnectionIdScopesScopeId patch to datadog incident type
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `PatchPluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+func (c *Client) PatchPluginsDatadogConnectionsConnectionIdScopesScopeId(ctx context.Context, connectionId int, scopeId string, body PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchPluginsDatadogConnectionsConnectionIdScopesScopeIdRequest(c.Server, connectionId, scopeId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncState get one datadog incident type's latest sync state
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId}/scopes/{scopeId}/latest-sync-state (the `GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncState` operationId).
+func (c *Client) GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncState(ctx context.Context, connectionId int, scopeId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateRequest(c.Server, connectionId, scopeId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopes searches incident types by name
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId}/search-remote-scopes (the `GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopes` operationId).
+func (c *Client) GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopes(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesRequest(c.Server, connectionId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostPluginsDatadogConnectionsConnectionIdTest test datadog connection
+//
+// Test Datadog Connection.
+//
+// Corresponds with POST /plugins/datadog/connections/{connectionId}/test (the `PostPluginsDatadogConnectionsConnectionIdTest` operationId).
+func (c *Client) PostPluginsDatadogConnectionsConnectionIdTest(ctx context.Context, connectionId int, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostPluginsDatadogConnectionsConnectionIdTestRequest(c.Server, connectionId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetPluginsDatadogScopeConfigScopeConfigIdProjects return projects using a scope config
+//
+// Corresponds with GET /plugins/datadog/scope-config/{scopeConfigId}/projects (the `GetPluginsDatadogScopeConfigScopeConfigIdProjects` operationId).
+func (c *Client) GetPluginsDatadogScopeConfigScopeConfigIdProjects(ctx context.Context, scopeConfigId int, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPluginsDatadogScopeConfigScopeConfigIdProjectsRequest(c.Server, scopeConfigId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostPluginsDatadogTestWithBody test datadog connection
+//
+// Test Datadog Connection.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /plugins/datadog/test (the `PostPluginsDatadogTest` operationId).
+func (c *Client) PostPluginsDatadogTestWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostPluginsDatadogTestRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostPluginsDatadogTest test datadog connection
+//
+// Test Datadog Connection.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /plugins/datadog/test (the `PostPluginsDatadogTest` operationId).
+func (c *Client) PostPluginsDatadogTest(ctx context.Context, body PostPluginsDatadogTestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostPluginsDatadogTestRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -25783,6 +26654,60 @@ func NewGetAuthMethodsRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetAuthSwitchAccountRequest constructs an http.Request for the GetAuthSwitchAccount method
+func NewGetAuthSwitchAccountRequest(server string, params *GetAuthSwitchAccountParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/auth/switch-account"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Provider != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "provider", *params.Provider, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetAuthUserinfoRequest constructs an http.Request for the GetAuthUserinfo method
 func NewGetAuthUserinfoRequest(server string) (*http.Request, error) {
 	var err error
@@ -34484,6 +35409,1085 @@ func NewDeletePluginsCustomizeTableFieldsFieldRequest(server string, table strin
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewGetPluginsDatadogConnectionsRequest constructs an http.Request for the GetPluginsDatadogConnections method
+func NewGetPluginsDatadogConnectionsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPostPluginsDatadogConnectionsRequest calls the generic PostPluginsDatadogConnections builder with application/json body
+func NewPostPluginsDatadogConnectionsRequest(server string, body PostPluginsDatadogConnectionsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostPluginsDatadogConnectionsRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPostPluginsDatadogConnectionsRequestWithBody constructs an http.Request for the PostPluginsDatadogConnections method, with any body, and a specified content type
+func NewPostPluginsDatadogConnectionsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeletePluginsDatadogConnectionsConnectionIdRequest constructs an http.Request for the DeletePluginsDatadogConnectionsConnectionId method
+func NewDeletePluginsDatadogConnectionsConnectionIdRequest(server string, connectionId int) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetPluginsDatadogConnectionsConnectionIdRequest constructs an http.Request for the GetPluginsDatadogConnectionsConnectionId method
+func NewGetPluginsDatadogConnectionsConnectionIdRequest(server string, connectionId int) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPatchPluginsDatadogConnectionsConnectionIdRequest calls the generic PatchPluginsDatadogConnectionsConnectionId builder with application/json body
+func NewPatchPluginsDatadogConnectionsConnectionIdRequest(server string, connectionId int, body PatchPluginsDatadogConnectionsConnectionIdJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPatchPluginsDatadogConnectionsConnectionIdRequestWithBody(server, connectionId, "application/json", bodyReader)
+}
+
+// NewPatchPluginsDatadogConnectionsConnectionIdRequestWithBody constructs an http.Request for the PatchPluginsDatadogConnectionsConnectionId method, with any body, and a specified content type
+func NewPatchPluginsDatadogConnectionsConnectionIdRequestWithBody(server string, connectionId int, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetPluginsDatadogConnectionsConnectionIdRemoteScopesRequest constructs an http.Request for the GetPluginsDatadogConnectionsConnectionIdRemoteScopes method
+func NewGetPluginsDatadogConnectionsConnectionIdRemoteScopesRequest(server string, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdRemoteScopesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0 + "/remote-scopes"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.GroupId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "groupId", *params.GroupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetPluginsDatadogConnectionsConnectionIdScopeConfigsRequest constructs an http.Request for the GetPluginsDatadogConnectionsConnectionIdScopeConfigs method
+func NewGetPluginsDatadogConnectionsConnectionIdScopeConfigsRequest(server string, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdScopeConfigsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0 + "/scope-configs"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPostPluginsDatadogConnectionsConnectionIdScopeConfigsRequest calls the generic PostPluginsDatadogConnectionsConnectionIdScopeConfigs builder with application/json body
+func NewPostPluginsDatadogConnectionsConnectionIdScopeConfigsRequest(server string, connectionId int, body PostPluginsDatadogConnectionsConnectionIdScopeConfigsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostPluginsDatadogConnectionsConnectionIdScopeConfigsRequestWithBody(server, connectionId, "application/json", bodyReader)
+}
+
+// NewPostPluginsDatadogConnectionsConnectionIdScopeConfigsRequestWithBody constructs an http.Request for the PostPluginsDatadogConnectionsConnectionIdScopeConfigs method, with any body, and a specified content type
+func NewPostPluginsDatadogConnectionsConnectionIdScopeConfigsRequestWithBody(server string, connectionId int, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0 + "/scope-configs"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdRequest constructs an http.Request for the DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId method
+func NewDeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdRequest(server string, connectionId int, scopeConfigId int) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "scopeConfigId", scopeConfigId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0 + "/scope-configs/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdRequest constructs an http.Request for the GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId method
+func NewGetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdRequest(server string, connectionId int, scopeConfigId int) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "scopeConfigId", scopeConfigId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0 + "/scope-configs/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdRequest calls the generic PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId builder with application/json body
+func NewPatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdRequest(server string, connectionId int, scopeConfigId int, body PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdRequestWithBody(server, connectionId, scopeConfigId, "application/json", bodyReader)
+}
+
+// NewPatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdRequestWithBody constructs an http.Request for the PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId method, with any body, and a specified content type
+func NewPatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdRequestWithBody(server string, connectionId int, scopeConfigId int, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "scopeConfigId", scopeConfigId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0 + "/scope-configs/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPutPluginsDatadogConnectionsConnectionIdScopesRequest calls the generic PutPluginsDatadogConnectionsConnectionIdScopes builder with application/json body
+func NewPutPluginsDatadogConnectionsConnectionIdScopesRequest(server string, connectionId int, body PutPluginsDatadogConnectionsConnectionIdScopesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPutPluginsDatadogConnectionsConnectionIdScopesRequestWithBody(server, connectionId, "application/json", bodyReader)
+}
+
+// NewPutPluginsDatadogConnectionsConnectionIdScopesRequestWithBody constructs an http.Request for the PutPluginsDatadogConnectionsConnectionIdScopes method, with any body, and a specified content type
+func NewPutPluginsDatadogConnectionsConnectionIdScopesRequestWithBody(server string, connectionId int, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0 + "/scopes"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetPluginsDatadogConnectionsConnectionIdScopesRequest constructs an http.Request for the GetPluginsDatadogConnectionsConnectionIdScopes method
+func NewGetPluginsDatadogConnectionsConnectionIdScopesRequest(server string, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdScopesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0 + "/scopes/"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.SearchTerm != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "searchTerm", *params.SearchTerm, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Blueprints != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "blueprints", *params.Blueprints, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeletePluginsDatadogConnectionsConnectionIdScopesScopeIdRequest constructs an http.Request for the DeletePluginsDatadogConnectionsConnectionIdScopesScopeId method
+func NewDeletePluginsDatadogConnectionsConnectionIdScopesScopeIdRequest(server string, connectionId int, scopeId string, params *DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "scopeId", scopeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0 + "/scopes/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.DeleteDataOnly != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "delete_data_only", *params.DeleteDataOnly, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetPluginsDatadogConnectionsConnectionIdScopesScopeIdRequest constructs an http.Request for the GetPluginsDatadogConnectionsConnectionIdScopesScopeId method
+func NewGetPluginsDatadogConnectionsConnectionIdScopesScopeIdRequest(server string, connectionId int, scopeId string, params *GetPluginsDatadogConnectionsConnectionIdScopesScopeIdParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "scopeId", scopeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0 + "/scopes/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Blueprints != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "blueprints", *params.Blueprints, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPatchPluginsDatadogConnectionsConnectionIdScopesScopeIdRequest calls the generic PatchPluginsDatadogConnectionsConnectionIdScopesScopeId builder with application/json body
+func NewPatchPluginsDatadogConnectionsConnectionIdScopesScopeIdRequest(server string, connectionId int, scopeId string, body PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPatchPluginsDatadogConnectionsConnectionIdScopesScopeIdRequestWithBody(server, connectionId, scopeId, "application/json", bodyReader)
+}
+
+// NewPatchPluginsDatadogConnectionsConnectionIdScopesScopeIdRequestWithBody constructs an http.Request for the PatchPluginsDatadogConnectionsConnectionIdScopesScopeId method, with any body, and a specified content type
+func NewPatchPluginsDatadogConnectionsConnectionIdScopesScopeIdRequestWithBody(server string, connectionId int, scopeId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "scopeId", scopeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0 + "/scopes/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateRequest constructs an http.Request for the GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncState method
+func NewGetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateRequest(server string, connectionId int, scopeId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "scopeId", scopeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0 + "/scopes/" + pathParam1 + "/latest-sync-state"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesRequest constructs an http.Request for the GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopes method
+func NewGetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesRequest(server string, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0 + "/search-remote-scopes"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Search != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "search", *params.Search, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPostPluginsDatadogConnectionsConnectionIdTestRequest constructs an http.Request for the PostPluginsDatadogConnectionsConnectionIdTest method
+func NewPostPluginsDatadogConnectionsConnectionIdTestRequest(server string, connectionId int) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "connectionId", connectionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/connections/" + pathParam0 + "/test"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetPluginsDatadogScopeConfigScopeConfigIdProjectsRequest constructs an http.Request for the GetPluginsDatadogScopeConfigScopeConfigIdProjects method
+func NewGetPluginsDatadogScopeConfigScopeConfigIdProjectsRequest(server string, scopeConfigId int) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "scopeConfigId", scopeConfigId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/scope-config/" + pathParam0 + "/projects"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPostPluginsDatadogTestRequest calls the generic PostPluginsDatadogTest builder with application/json body
+func NewPostPluginsDatadogTestRequest(server string, body PostPluginsDatadogTestJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostPluginsDatadogTestRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPostPluginsDatadogTestRequestWithBody constructs an http.Request for the PostPluginsDatadogTest method, with any body, and a specified content type
+func NewPostPluginsDatadogTestRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/plugins/datadog/test"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -54813,6 +56817,13 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /auth/methods (the `GetAuthMethods` operationId).
 	GetAuthMethodsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetAuthMethodsResponse, error)
 
+	// GetAuthSwitchAccountWithResponse Sign out at the IdP to sign in with a different account
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /auth/switch-account (the `GetAuthSwitchAccount` operationId).
+	GetAuthSwitchAccountWithResponse(ctx context.Context, params *GetAuthSwitchAccountParams, reqEditors ...RequestEditorFn) (*GetAuthSwitchAccountResponse, error)
+
 	// GetAuthUserinfoWithResponse Current user
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -56741,6 +58752,228 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with DELETE /plugins/customize/{table}/fields/{field} (the `DeletePluginsCustomizeTableFieldsField` operationId).
 	DeletePluginsCustomizeTableFieldsFieldWithResponse(ctx context.Context, table string, field string, reqEditors ...RequestEditorFn) (*DeletePluginsCustomizeTableFieldsFieldResponse, error)
+
+	// GetPluginsDatadogConnectionsWithResponse list datadog connections
+	//
+	// List Datadog connections.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /plugins/datadog/connections (the `GetPluginsDatadogConnections` operationId).
+	GetPluginsDatadogConnectionsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsResponse, error)
+
+	// PostPluginsDatadogConnectionsWithBodyWithResponse create datadog connection
+	//
+	// Create Datadog connection.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /plugins/datadog/connections (the `PostPluginsDatadogConnections` operationId).
+	PostPluginsDatadogConnectionsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostPluginsDatadogConnectionsResponse, error)
+
+	// PostPluginsDatadogConnectionsWithResponse create datadog connection
+	//
+	// Create Datadog connection.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /plugins/datadog/connections (the `PostPluginsDatadogConnections` operationId).
+	PostPluginsDatadogConnectionsWithResponse(ctx context.Context, body PostPluginsDatadogConnectionsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostPluginsDatadogConnectionsResponse, error)
+
+	// DeletePluginsDatadogConnectionsConnectionIdWithResponse delete datadog connection
+	//
+	// Delete Datadog connection.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /plugins/datadog/connections/{connectionId} (the `DeletePluginsDatadogConnectionsConnectionId` operationId).
+	DeletePluginsDatadogConnectionsConnectionIdWithResponse(ctx context.Context, connectionId int, reqEditors ...RequestEditorFn) (*DeletePluginsDatadogConnectionsConnectionIdResponse, error)
+
+	// GetPluginsDatadogConnectionsConnectionIdWithResponse get datadog connection
+	//
+	// Get Datadog connection.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId} (the `GetPluginsDatadogConnectionsConnectionId` operationId).
+	GetPluginsDatadogConnectionsConnectionIdWithResponse(ctx context.Context, connectionId int, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdResponse, error)
+
+	// PatchPluginsDatadogConnectionsConnectionIdWithBodyWithResponse patch datadog connection
+	//
+	// Patch Datadog connection.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /plugins/datadog/connections/{connectionId} (the `PatchPluginsDatadogConnectionsConnectionId` operationId).
+	PatchPluginsDatadogConnectionsConnectionIdWithBodyWithResponse(ctx context.Context, connectionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchPluginsDatadogConnectionsConnectionIdResponse, error)
+
+	// PatchPluginsDatadogConnectionsConnectionIdWithResponse patch datadog connection
+	//
+	// Patch Datadog connection.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /plugins/datadog/connections/{connectionId} (the `PatchPluginsDatadogConnectionsConnectionId` operationId).
+	PatchPluginsDatadogConnectionsConnectionIdWithResponse(ctx context.Context, connectionId int, body PatchPluginsDatadogConnectionsConnectionIdJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchPluginsDatadogConnectionsConnectionIdResponse, error)
+
+	// GetPluginsDatadogConnectionsConnectionIdRemoteScopesWithResponse list all available scopes (incident types) for this connection
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId}/remote-scopes (the `GetPluginsDatadogConnectionsConnectionIdRemoteScopes` operationId).
+	GetPluginsDatadogConnectionsConnectionIdRemoteScopesWithResponse(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdRemoteScopesParams, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdRemoteScopesResponse, error)
+
+	// GetPluginsDatadogConnectionsConnectionIdScopeConfigsWithResponse return all scope configs
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId}/scope-configs (the `GetPluginsDatadogConnectionsConnectionIdScopeConfigs` operationId).
+	GetPluginsDatadogConnectionsConnectionIdScopeConfigsWithResponse(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdScopeConfigsParams, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdScopeConfigsResponse, error)
+
+	// PostPluginsDatadogConnectionsConnectionIdScopeConfigsWithBodyWithResponse create a scope config for the Datadog plugin
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /plugins/datadog/connections/{connectionId}/scope-configs (the `PostPluginsDatadogConnectionsConnectionIdScopeConfigs` operationId).
+	PostPluginsDatadogConnectionsConnectionIdScopeConfigsWithBodyWithResponse(ctx context.Context, connectionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse, error)
+
+	// PostPluginsDatadogConnectionsConnectionIdScopeConfigsWithResponse create a scope config for the Datadog plugin
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /plugins/datadog/connections/{connectionId}/scope-configs (the `PostPluginsDatadogConnectionsConnectionIdScopeConfigs` operationId).
+	PostPluginsDatadogConnectionsConnectionIdScopeConfigsWithResponse(ctx context.Context, connectionId int, body PostPluginsDatadogConnectionsConnectionIdScopeConfigsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse, error)
+
+	// DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithResponse delete a scope config
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+	DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithResponse(ctx context.Context, connectionId int, scopeConfigId int, reqEditors ...RequestEditorFn) (*DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse, error)
+
+	// GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithResponse return one scope config
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+	GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithResponse(ctx context.Context, connectionId int, scopeConfigId int, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse, error)
+
+	// PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithBodyWithResponse patch a scope config for the Datadog plugin
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+	PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithBodyWithResponse(ctx context.Context, connectionId int, scopeConfigId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse, error)
+
+	// PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithResponse patch a scope config for the Datadog plugin
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+	PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithResponse(ctx context.Context, connectionId int, scopeConfigId int, body PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse, error)
+
+	// PutPluginsDatadogConnectionsConnectionIdScopesWithBodyWithResponse create or update datadog incident type
+	//
+	// Create or update datadog incident type.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /plugins/datadog/connections/{connectionId}/scopes (the `PutPluginsDatadogConnectionsConnectionIdScopes` operationId).
+	PutPluginsDatadogConnectionsConnectionIdScopesWithBodyWithResponse(ctx context.Context, connectionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutPluginsDatadogConnectionsConnectionIdScopesResponse, error)
+
+	// PutPluginsDatadogConnectionsConnectionIdScopesWithResponse create or update datadog incident type
+	//
+	// Create or update datadog incident type.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /plugins/datadog/connections/{connectionId}/scopes (the `PutPluginsDatadogConnectionsConnectionIdScopes` operationId).
+	PutPluginsDatadogConnectionsConnectionIdScopesWithResponse(ctx context.Context, connectionId int, body PutPluginsDatadogConnectionsConnectionIdScopesJSONRequestBody, reqEditors ...RequestEditorFn) (*PutPluginsDatadogConnectionsConnectionIdScopesResponse, error)
+
+	// GetPluginsDatadogConnectionsConnectionIdScopesWithResponse get datadog incident types
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId}/scopes/ (the `GetPluginsDatadogConnectionsConnectionIdScopes` operationId).
+	GetPluginsDatadogConnectionsConnectionIdScopesWithResponse(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdScopesParams, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdScopesResponse, error)
+
+	// DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdWithResponse delete plugin data associated with the scope and optionally the scope itself
+	//
+	// delete data associated with plugin scope.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `DeletePluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+	DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdWithResponse(ctx context.Context, connectionId int, scopeId string, params *DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdParams, reqEditors ...RequestEditorFn) (*DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdResponse, error)
+
+	// GetPluginsDatadogConnectionsConnectionIdScopesScopeIdWithResponse get one datadog incident type
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `GetPluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+	GetPluginsDatadogConnectionsConnectionIdScopesScopeIdWithResponse(ctx context.Context, connectionId int, scopeId string, params *GetPluginsDatadogConnectionsConnectionIdScopesScopeIdParams, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse, error)
+
+	// PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdWithBodyWithResponse patch to datadog incident type
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `PatchPluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+	PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdWithBodyWithResponse(ctx context.Context, connectionId int, scopeId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse, error)
+
+	// PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdWithResponse patch to datadog incident type
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `PatchPluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+	PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdWithResponse(ctx context.Context, connectionId int, scopeId string, body PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse, error)
+
+	// GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateWithResponse get one datadog incident type's latest sync state
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId}/scopes/{scopeId}/latest-sync-state (the `GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncState` operationId).
+	GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateWithResponse(ctx context.Context, connectionId int, scopeId string, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateResponse, error)
+
+	// GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesWithResponse searches incident types by name
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /plugins/datadog/connections/{connectionId}/search-remote-scopes (the `GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopes` operationId).
+	GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesWithResponse(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesParams, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesResponse, error)
+
+	// PostPluginsDatadogConnectionsConnectionIdTestWithResponse test datadog connection
+	//
+	// Test Datadog Connection.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /plugins/datadog/connections/{connectionId}/test (the `PostPluginsDatadogConnectionsConnectionIdTest` operationId).
+	PostPluginsDatadogConnectionsConnectionIdTestWithResponse(ctx context.Context, connectionId int, reqEditors ...RequestEditorFn) (*PostPluginsDatadogConnectionsConnectionIdTestResponse, error)
+
+	// GetPluginsDatadogScopeConfigScopeConfigIdProjectsWithResponse return projects using a scope config
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /plugins/datadog/scope-config/{scopeConfigId}/projects (the `GetPluginsDatadogScopeConfigScopeConfigIdProjects` operationId).
+	GetPluginsDatadogScopeConfigScopeConfigIdProjectsWithResponse(ctx context.Context, scopeConfigId int, reqEditors ...RequestEditorFn) (*GetPluginsDatadogScopeConfigScopeConfigIdProjectsResponse, error)
+
+	// PostPluginsDatadogTestWithBodyWithResponse test datadog connection
+	//
+	// Test Datadog Connection.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /plugins/datadog/test (the `PostPluginsDatadogTest` operationId).
+	PostPluginsDatadogTestWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostPluginsDatadogTestResponse, error)
+
+	// PostPluginsDatadogTestWithResponse test datadog connection
+	//
+	// Test Datadog Connection.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /plugins/datadog/test (the `PostPluginsDatadogTest` operationId).
+	PostPluginsDatadogTestWithResponse(ctx context.Context, body PostPluginsDatadogTestJSONRequestBody, reqEditors ...RequestEditorFn) (*PostPluginsDatadogTestResponse, error)
 
 	// GetPluginsFeishuConnectionsWithResponse get all feishu connections
 	//
@@ -61704,6 +63937,40 @@ func (r GetAuthMethodsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetAuthMethodsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAuthSwitchAccountResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAuthSwitchAccountResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAuthSwitchAccountResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAuthSwitchAccountResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAuthSwitchAccountResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -69533,6 +71800,916 @@ func (r DeletePluginsCustomizeTableFieldsFieldResponse) ContentType() string {
 	return ""
 }
 
+type GetPluginsDatadogConnectionsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ModelsDatadogConnection
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetPluginsDatadogConnectionsResponse) GetJSON200() *ModelsDatadogConnection {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetPluginsDatadogConnectionsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPluginsDatadogConnectionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPluginsDatadogConnectionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetPluginsDatadogConnectionsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostPluginsDatadogConnectionsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ModelsDatadogConnection
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *ModelsDatadogConnection
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostPluginsDatadogConnectionsResponse) GetJSON200() *ModelsDatadogConnection {
+	return r.JSON200
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r PostPluginsDatadogConnectionsResponse) GetJSON201() *ModelsDatadogConnection {
+	return r.JSON201
+}
+
+// GetBody returns the raw response body bytes
+func (r PostPluginsDatadogConnectionsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostPluginsDatadogConnectionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostPluginsDatadogConnectionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostPluginsDatadogConnectionsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeletePluginsDatadogConnectionsConnectionIdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ModelsDatadogConnection
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeletePluginsDatadogConnectionsConnectionIdResponse) GetJSON200() *ModelsDatadogConnection {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r DeletePluginsDatadogConnectionsConnectionIdResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeletePluginsDatadogConnectionsConnectionIdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeletePluginsDatadogConnectionsConnectionIdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeletePluginsDatadogConnectionsConnectionIdResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetPluginsDatadogConnectionsConnectionIdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ModelsDatadogConnection
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetPluginsDatadogConnectionsConnectionIdResponse) GetJSON200() *ModelsDatadogConnection {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetPluginsDatadogConnectionsConnectionIdResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPluginsDatadogConnectionsConnectionIdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPluginsDatadogConnectionsConnectionIdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetPluginsDatadogConnectionsConnectionIdResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PatchPluginsDatadogConnectionsConnectionIdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ModelsDatadogConnection
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *ModelsDatadogConnection
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PatchPluginsDatadogConnectionsConnectionIdResponse) GetJSON200() *ModelsDatadogConnection {
+	return r.JSON200
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r PatchPluginsDatadogConnectionsConnectionIdResponse) GetJSON201() *ModelsDatadogConnection {
+	return r.JSON201
+}
+
+// GetBody returns the raw response body bytes
+func (r PatchPluginsDatadogConnectionsConnectionIdResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PatchPluginsDatadogConnectionsConnectionIdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PatchPluginsDatadogConnectionsConnectionIdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PatchPluginsDatadogConnectionsConnectionIdResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetPluginsDatadogConnectionsConnectionIdRemoteScopesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ModelsDsRemoteApiScopeListGithubComApacheDevlakePluginsDatadogModelsIncidentType
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetPluginsDatadogConnectionsConnectionIdRemoteScopesResponse) GetJSON200() *ModelsDsRemoteApiScopeListGithubComApacheDevlakePluginsDatadogModelsIncidentType {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetPluginsDatadogConnectionsConnectionIdRemoteScopesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPluginsDatadogConnectionsConnectionIdRemoteScopesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPluginsDatadogConnectionsConnectionIdRemoteScopesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetPluginsDatadogConnectionsConnectionIdRemoteScopesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetPluginsDatadogConnectionsConnectionIdScopeConfigsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]ModelsDatadogScopeConfig
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetPluginsDatadogConnectionsConnectionIdScopeConfigsResponse) GetJSON200() *[]ModelsDatadogScopeConfig {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetPluginsDatadogConnectionsConnectionIdScopeConfigsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPluginsDatadogConnectionsConnectionIdScopeConfigsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPluginsDatadogConnectionsConnectionIdScopeConfigsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetPluginsDatadogConnectionsConnectionIdScopeConfigsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ModelsDatadogScopeConfig
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *ModelsDatadogScopeConfig
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse) GetJSON200() *ModelsDatadogScopeConfig {
+	return r.JSON200
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r PostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse) GetJSON201() *ModelsDatadogScopeConfig {
+	return r.JSON201
+}
+
+// GetBody returns the raw response body bytes
+func (r PostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ModelsDatadogScopeConfig
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) GetJSON200() *ModelsDatadogScopeConfig {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ModelsDatadogScopeConfig
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) GetJSON200() *ModelsDatadogScopeConfig {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ModelsDatadogScopeConfig
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *ModelsDatadogScopeConfig
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) GetJSON200() *ModelsDatadogScopeConfig {
+	return r.JSON200
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) GetJSON201() *ModelsDatadogScopeConfig {
+	return r.JSON201
+}
+
+// GetBody returns the raw response body bytes
+func (r PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PutPluginsDatadogConnectionsConnectionIdScopesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]DatadogApiScopeDetail
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *[]DatadogApiScopeDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PutPluginsDatadogConnectionsConnectionIdScopesResponse) GetJSON200() *[]DatadogApiScopeDetail {
+	return r.JSON200
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r PutPluginsDatadogConnectionsConnectionIdScopesResponse) GetJSON201() *[]DatadogApiScopeDetail {
+	return r.JSON201
+}
+
+// GetBody returns the raw response body bytes
+func (r PutPluginsDatadogConnectionsConnectionIdScopesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PutPluginsDatadogConnectionsConnectionIdScopesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PutPluginsDatadogConnectionsConnectionIdScopesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PutPluginsDatadogConnectionsConnectionIdScopesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetPluginsDatadogConnectionsConnectionIdScopesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]DatadogApiScopeDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetPluginsDatadogConnectionsConnectionIdScopesResponse) GetJSON200() *[]DatadogApiScopeDetail {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetPluginsDatadogConnectionsConnectionIdScopesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPluginsDatadogConnectionsConnectionIdScopesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPluginsDatadogConnectionsConnectionIdScopesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetPluginsDatadogConnectionsConnectionIdScopesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+}
+
+// GetBody returns the raw response body bytes
+func (r DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DatadogApiScopeDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse) GetJSON200() *DatadogApiScopeDetail {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DatadogModelsIncidentType
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *DatadogModelsIncidentType
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse) GetJSON200() *DatadogModelsIncidentType {
+	return r.JSON200
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse) GetJSON201() *DatadogModelsIncidentType {
+	return r.JSON201
+}
+
+// GetBody returns the raw response body bytes
+func (r PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]ModelsLatestSyncState
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateResponse) GetJSON200() *[]ModelsLatestSyncState {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ModelsDsRemoteApiScopeListGithubComApacheDevlakePluginsDatadogModelsIncidentType
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesResponse) GetJSON200() *ModelsDsRemoteApiScopeListGithubComApacheDevlakePluginsDatadogModelsIncidentType {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostPluginsDatadogConnectionsConnectionIdTestResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SharedApiBody
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *SharedApiBody
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostPluginsDatadogConnectionsConnectionIdTestResponse) GetJSON200() *SharedApiBody {
+	return r.JSON200
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r PostPluginsDatadogConnectionsConnectionIdTestResponse) GetJSON201() *SharedApiBody {
+	return r.JSON201
+}
+
+// GetBody returns the raw response body bytes
+func (r PostPluginsDatadogConnectionsConnectionIdTestResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostPluginsDatadogConnectionsConnectionIdTestResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostPluginsDatadogConnectionsConnectionIdTestResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostPluginsDatadogConnectionsConnectionIdTestResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetPluginsDatadogScopeConfigScopeConfigIdProjectsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]any
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetPluginsDatadogScopeConfigScopeConfigIdProjectsResponse) GetJSON200() *map[string]any {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetPluginsDatadogScopeConfigScopeConfigIdProjectsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPluginsDatadogScopeConfigScopeConfigIdProjectsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPluginsDatadogScopeConfigScopeConfigIdProjectsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetPluginsDatadogScopeConfigScopeConfigIdProjectsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostPluginsDatadogTestResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SharedApiBody
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *SharedApiBody
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostPluginsDatadogTestResponse) GetJSON200() *SharedApiBody {
+	return r.JSON200
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r PostPluginsDatadogTestResponse) GetJSON201() *SharedApiBody {
+	return r.JSON201
+}
+
+// GetBody returns the raw response body bytes
+func (r PostPluginsDatadogTestResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostPluginsDatadogTestResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostPluginsDatadogTestResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostPluginsDatadogTestResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetPluginsFeishuConnectionsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -73587,18 +76764,18 @@ type PatchPluginsIncidentioConnectionsConnectionIdScopesScopeIdResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ModelsIncidentType
+	JSON200 *IncidentioModelsIncidentType
 	// JSON201 the response for an HTTP 201 `application/json` response
-	JSON201 *ModelsIncidentType
+	JSON201 *IncidentioModelsIncidentType
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r PatchPluginsIncidentioConnectionsConnectionIdScopesScopeIdResponse) GetJSON200() *ModelsIncidentType {
+func (r PatchPluginsIncidentioConnectionsConnectionIdScopesScopeIdResponse) GetJSON200() *IncidentioModelsIncidentType {
 	return r.JSON200
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
-func (r PatchPluginsIncidentioConnectionsConnectionIdScopesScopeIdResponse) GetJSON201() *ModelsIncidentType {
+func (r PatchPluginsIncidentioConnectionsConnectionIdScopesScopeIdResponse) GetJSON201() *IncidentioModelsIncidentType {
 	return r.JSON201
 }
 
@@ -87556,6 +90733,19 @@ func (c *ClientWithResponses) GetAuthMethodsWithResponse(ctx context.Context, re
 	return ParseGetAuthMethodsResponse(rsp)
 }
 
+// GetAuthSwitchAccountWithResponse Sign out at the IdP to sign in with a different account
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /auth/switch-account (the `GetAuthSwitchAccount` operationId).
+func (c *ClientWithResponses) GetAuthSwitchAccountWithResponse(ctx context.Context, params *GetAuthSwitchAccountParams, reqEditors ...RequestEditorFn) (*GetAuthSwitchAccountResponse, error) {
+	rsp, err := c.GetAuthSwitchAccount(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAuthSwitchAccountResponse(rsp)
+}
+
 // GetAuthUserinfoWithResponse Current user
 //
 // Returns a wrapper object for the known response body format(s).
@@ -90935,6 +94125,396 @@ func (c *ClientWithResponses) DeletePluginsCustomizeTableFieldsFieldWithResponse
 		return nil, err
 	}
 	return ParseDeletePluginsCustomizeTableFieldsFieldResponse(rsp)
+}
+
+// GetPluginsDatadogConnectionsWithResponse list datadog connections
+//
+// List Datadog connections.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /plugins/datadog/connections (the `GetPluginsDatadogConnections` operationId).
+func (c *ClientWithResponses) GetPluginsDatadogConnectionsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsResponse, error) {
+	rsp, err := c.GetPluginsDatadogConnections(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPluginsDatadogConnectionsResponse(rsp)
+}
+
+// PostPluginsDatadogConnectionsWithBodyWithResponse create datadog connection
+//
+// Create Datadog connection.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /plugins/datadog/connections (the `PostPluginsDatadogConnections` operationId).
+func (c *ClientWithResponses) PostPluginsDatadogConnectionsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostPluginsDatadogConnectionsResponse, error) {
+	rsp, err := c.PostPluginsDatadogConnectionsWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostPluginsDatadogConnectionsResponse(rsp)
+}
+
+// PostPluginsDatadogConnectionsWithResponse create datadog connection
+//
+// Create Datadog connection.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /plugins/datadog/connections (the `PostPluginsDatadogConnections` operationId).
+func (c *ClientWithResponses) PostPluginsDatadogConnectionsWithResponse(ctx context.Context, body PostPluginsDatadogConnectionsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostPluginsDatadogConnectionsResponse, error) {
+	rsp, err := c.PostPluginsDatadogConnections(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostPluginsDatadogConnectionsResponse(rsp)
+}
+
+// DeletePluginsDatadogConnectionsConnectionIdWithResponse delete datadog connection
+//
+// Delete Datadog connection.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /plugins/datadog/connections/{connectionId} (the `DeletePluginsDatadogConnectionsConnectionId` operationId).
+func (c *ClientWithResponses) DeletePluginsDatadogConnectionsConnectionIdWithResponse(ctx context.Context, connectionId int, reqEditors ...RequestEditorFn) (*DeletePluginsDatadogConnectionsConnectionIdResponse, error) {
+	rsp, err := c.DeletePluginsDatadogConnectionsConnectionId(ctx, connectionId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeletePluginsDatadogConnectionsConnectionIdResponse(rsp)
+}
+
+// GetPluginsDatadogConnectionsConnectionIdWithResponse get datadog connection
+//
+// Get Datadog connection.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId} (the `GetPluginsDatadogConnectionsConnectionId` operationId).
+func (c *ClientWithResponses) GetPluginsDatadogConnectionsConnectionIdWithResponse(ctx context.Context, connectionId int, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdResponse, error) {
+	rsp, err := c.GetPluginsDatadogConnectionsConnectionId(ctx, connectionId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPluginsDatadogConnectionsConnectionIdResponse(rsp)
+}
+
+// PatchPluginsDatadogConnectionsConnectionIdWithBodyWithResponse patch datadog connection
+//
+// Patch Datadog connection.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /plugins/datadog/connections/{connectionId} (the `PatchPluginsDatadogConnectionsConnectionId` operationId).
+func (c *ClientWithResponses) PatchPluginsDatadogConnectionsConnectionIdWithBodyWithResponse(ctx context.Context, connectionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchPluginsDatadogConnectionsConnectionIdResponse, error) {
+	rsp, err := c.PatchPluginsDatadogConnectionsConnectionIdWithBody(ctx, connectionId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePatchPluginsDatadogConnectionsConnectionIdResponse(rsp)
+}
+
+// PatchPluginsDatadogConnectionsConnectionIdWithResponse patch datadog connection
+//
+// Patch Datadog connection.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /plugins/datadog/connections/{connectionId} (the `PatchPluginsDatadogConnectionsConnectionId` operationId).
+func (c *ClientWithResponses) PatchPluginsDatadogConnectionsConnectionIdWithResponse(ctx context.Context, connectionId int, body PatchPluginsDatadogConnectionsConnectionIdJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchPluginsDatadogConnectionsConnectionIdResponse, error) {
+	rsp, err := c.PatchPluginsDatadogConnectionsConnectionId(ctx, connectionId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePatchPluginsDatadogConnectionsConnectionIdResponse(rsp)
+}
+
+// GetPluginsDatadogConnectionsConnectionIdRemoteScopesWithResponse list all available scopes (incident types) for this connection
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId}/remote-scopes (the `GetPluginsDatadogConnectionsConnectionIdRemoteScopes` operationId).
+func (c *ClientWithResponses) GetPluginsDatadogConnectionsConnectionIdRemoteScopesWithResponse(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdRemoteScopesParams, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdRemoteScopesResponse, error) {
+	rsp, err := c.GetPluginsDatadogConnectionsConnectionIdRemoteScopes(ctx, connectionId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPluginsDatadogConnectionsConnectionIdRemoteScopesResponse(rsp)
+}
+
+// GetPluginsDatadogConnectionsConnectionIdScopeConfigsWithResponse return all scope configs
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId}/scope-configs (the `GetPluginsDatadogConnectionsConnectionIdScopeConfigs` operationId).
+func (c *ClientWithResponses) GetPluginsDatadogConnectionsConnectionIdScopeConfigsWithResponse(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdScopeConfigsParams, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdScopeConfigsResponse, error) {
+	rsp, err := c.GetPluginsDatadogConnectionsConnectionIdScopeConfigs(ctx, connectionId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPluginsDatadogConnectionsConnectionIdScopeConfigsResponse(rsp)
+}
+
+// PostPluginsDatadogConnectionsConnectionIdScopeConfigsWithBodyWithResponse create a scope config for the Datadog plugin
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /plugins/datadog/connections/{connectionId}/scope-configs (the `PostPluginsDatadogConnectionsConnectionIdScopeConfigs` operationId).
+func (c *ClientWithResponses) PostPluginsDatadogConnectionsConnectionIdScopeConfigsWithBodyWithResponse(ctx context.Context, connectionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse, error) {
+	rsp, err := c.PostPluginsDatadogConnectionsConnectionIdScopeConfigsWithBody(ctx, connectionId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse(rsp)
+}
+
+// PostPluginsDatadogConnectionsConnectionIdScopeConfigsWithResponse create a scope config for the Datadog plugin
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /plugins/datadog/connections/{connectionId}/scope-configs (the `PostPluginsDatadogConnectionsConnectionIdScopeConfigs` operationId).
+func (c *ClientWithResponses) PostPluginsDatadogConnectionsConnectionIdScopeConfigsWithResponse(ctx context.Context, connectionId int, body PostPluginsDatadogConnectionsConnectionIdScopeConfigsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse, error) {
+	rsp, err := c.PostPluginsDatadogConnectionsConnectionIdScopeConfigs(ctx, connectionId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse(rsp)
+}
+
+// DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithResponse delete a scope config
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+func (c *ClientWithResponses) DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithResponse(ctx context.Context, connectionId int, scopeConfigId int, reqEditors ...RequestEditorFn) (*DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse, error) {
+	rsp, err := c.DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId(ctx, connectionId, scopeConfigId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse(rsp)
+}
+
+// GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithResponse return one scope config
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+func (c *ClientWithResponses) GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithResponse(ctx context.Context, connectionId int, scopeConfigId int, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse, error) {
+	rsp, err := c.GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId(ctx, connectionId, scopeConfigId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse(rsp)
+}
+
+// PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithBodyWithResponse patch a scope config for the Datadog plugin
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+func (c *ClientWithResponses) PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithBodyWithResponse(ctx context.Context, connectionId int, scopeConfigId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse, error) {
+	rsp, err := c.PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithBody(ctx, connectionId, scopeConfigId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse(rsp)
+}
+
+// PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithResponse patch a scope config for the Datadog plugin
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId} (the `PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId` operationId).
+func (c *ClientWithResponses) PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithResponse(ctx context.Context, connectionId int, scopeConfigId int, body PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse, error) {
+	rsp, err := c.PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigId(ctx, connectionId, scopeConfigId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse(rsp)
+}
+
+// PutPluginsDatadogConnectionsConnectionIdScopesWithBodyWithResponse create or update datadog incident type
+//
+// Create or update datadog incident type.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /plugins/datadog/connections/{connectionId}/scopes (the `PutPluginsDatadogConnectionsConnectionIdScopes` operationId).
+func (c *ClientWithResponses) PutPluginsDatadogConnectionsConnectionIdScopesWithBodyWithResponse(ctx context.Context, connectionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutPluginsDatadogConnectionsConnectionIdScopesResponse, error) {
+	rsp, err := c.PutPluginsDatadogConnectionsConnectionIdScopesWithBody(ctx, connectionId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutPluginsDatadogConnectionsConnectionIdScopesResponse(rsp)
+}
+
+// PutPluginsDatadogConnectionsConnectionIdScopesWithResponse create or update datadog incident type
+//
+// Create or update datadog incident type.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /plugins/datadog/connections/{connectionId}/scopes (the `PutPluginsDatadogConnectionsConnectionIdScopes` operationId).
+func (c *ClientWithResponses) PutPluginsDatadogConnectionsConnectionIdScopesWithResponse(ctx context.Context, connectionId int, body PutPluginsDatadogConnectionsConnectionIdScopesJSONRequestBody, reqEditors ...RequestEditorFn) (*PutPluginsDatadogConnectionsConnectionIdScopesResponse, error) {
+	rsp, err := c.PutPluginsDatadogConnectionsConnectionIdScopes(ctx, connectionId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutPluginsDatadogConnectionsConnectionIdScopesResponse(rsp)
+}
+
+// GetPluginsDatadogConnectionsConnectionIdScopesWithResponse get datadog incident types
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId}/scopes/ (the `GetPluginsDatadogConnectionsConnectionIdScopes` operationId).
+func (c *ClientWithResponses) GetPluginsDatadogConnectionsConnectionIdScopesWithResponse(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdScopesParams, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdScopesResponse, error) {
+	rsp, err := c.GetPluginsDatadogConnectionsConnectionIdScopes(ctx, connectionId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPluginsDatadogConnectionsConnectionIdScopesResponse(rsp)
+}
+
+// DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdWithResponse delete plugin data associated with the scope and optionally the scope itself
+//
+// delete data associated with plugin scope.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `DeletePluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+func (c *ClientWithResponses) DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdWithResponse(ctx context.Context, connectionId int, scopeId string, params *DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdParams, reqEditors ...RequestEditorFn) (*DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdResponse, error) {
+	rsp, err := c.DeletePluginsDatadogConnectionsConnectionIdScopesScopeId(ctx, connectionId, scopeId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeletePluginsDatadogConnectionsConnectionIdScopesScopeIdResponse(rsp)
+}
+
+// GetPluginsDatadogConnectionsConnectionIdScopesScopeIdWithResponse get one datadog incident type
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `GetPluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+func (c *ClientWithResponses) GetPluginsDatadogConnectionsConnectionIdScopesScopeIdWithResponse(ctx context.Context, connectionId int, scopeId string, params *GetPluginsDatadogConnectionsConnectionIdScopesScopeIdParams, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse, error) {
+	rsp, err := c.GetPluginsDatadogConnectionsConnectionIdScopesScopeId(ctx, connectionId, scopeId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse(rsp)
+}
+
+// PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdWithBodyWithResponse patch to datadog incident type
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `PatchPluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+func (c *ClientWithResponses) PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdWithBodyWithResponse(ctx context.Context, connectionId int, scopeId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse, error) {
+	rsp, err := c.PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdWithBody(ctx, connectionId, scopeId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse(rsp)
+}
+
+// PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdWithResponse patch to datadog incident type
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /plugins/datadog/connections/{connectionId}/scopes/{scopeId} (the `PatchPluginsDatadogConnectionsConnectionIdScopesScopeId` operationId).
+func (c *ClientWithResponses) PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdWithResponse(ctx context.Context, connectionId int, scopeId string, body PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse, error) {
+	rsp, err := c.PatchPluginsDatadogConnectionsConnectionIdScopesScopeId(ctx, connectionId, scopeId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse(rsp)
+}
+
+// GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateWithResponse get one datadog incident type's latest sync state
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId}/scopes/{scopeId}/latest-sync-state (the `GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncState` operationId).
+func (c *ClientWithResponses) GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateWithResponse(ctx context.Context, connectionId int, scopeId string, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateResponse, error) {
+	rsp, err := c.GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncState(ctx, connectionId, scopeId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateResponse(rsp)
+}
+
+// GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesWithResponse searches incident types by name
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /plugins/datadog/connections/{connectionId}/search-remote-scopes (the `GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopes` operationId).
+func (c *ClientWithResponses) GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesWithResponse(ctx context.Context, connectionId int, params *GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesParams, reqEditors ...RequestEditorFn) (*GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesResponse, error) {
+	rsp, err := c.GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopes(ctx, connectionId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesResponse(rsp)
+}
+
+// PostPluginsDatadogConnectionsConnectionIdTestWithResponse test datadog connection
+//
+// Test Datadog Connection.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /plugins/datadog/connections/{connectionId}/test (the `PostPluginsDatadogConnectionsConnectionIdTest` operationId).
+func (c *ClientWithResponses) PostPluginsDatadogConnectionsConnectionIdTestWithResponse(ctx context.Context, connectionId int, reqEditors ...RequestEditorFn) (*PostPluginsDatadogConnectionsConnectionIdTestResponse, error) {
+	rsp, err := c.PostPluginsDatadogConnectionsConnectionIdTest(ctx, connectionId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostPluginsDatadogConnectionsConnectionIdTestResponse(rsp)
+}
+
+// GetPluginsDatadogScopeConfigScopeConfigIdProjectsWithResponse return projects using a scope config
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /plugins/datadog/scope-config/{scopeConfigId}/projects (the `GetPluginsDatadogScopeConfigScopeConfigIdProjects` operationId).
+func (c *ClientWithResponses) GetPluginsDatadogScopeConfigScopeConfigIdProjectsWithResponse(ctx context.Context, scopeConfigId int, reqEditors ...RequestEditorFn) (*GetPluginsDatadogScopeConfigScopeConfigIdProjectsResponse, error) {
+	rsp, err := c.GetPluginsDatadogScopeConfigScopeConfigIdProjects(ctx, scopeConfigId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPluginsDatadogScopeConfigScopeConfigIdProjectsResponse(rsp)
+}
+
+// PostPluginsDatadogTestWithBodyWithResponse test datadog connection
+//
+// Test Datadog Connection.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /plugins/datadog/test (the `PostPluginsDatadogTest` operationId).
+func (c *ClientWithResponses) PostPluginsDatadogTestWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostPluginsDatadogTestResponse, error) {
+	rsp, err := c.PostPluginsDatadogTestWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostPluginsDatadogTestResponse(rsp)
+}
+
+// PostPluginsDatadogTestWithResponse test datadog connection
+//
+// Test Datadog Connection.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /plugins/datadog/test (the `PostPluginsDatadogTest` operationId).
+func (c *ClientWithResponses) PostPluginsDatadogTestWithResponse(ctx context.Context, body PostPluginsDatadogTestJSONRequestBody, reqEditors ...RequestEditorFn) (*PostPluginsDatadogTestResponse, error) {
+	rsp, err := c.PostPluginsDatadogTest(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostPluginsDatadogTestResponse(rsp)
 }
 
 // GetPluginsFeishuConnectionsWithResponse get all feishu connections
@@ -99162,6 +102742,22 @@ func ParseGetAuthMethodsResponse(rsp *http.Response) (*GetAuthMethodsResponse, e
 	return response, nil
 }
 
+// ParseGetAuthSwitchAccountResponse parses an HTTP response from a GetAuthSwitchAccountWithResponse call
+func ParseGetAuthSwitchAccountResponse(rsp *http.Response) (*GetAuthSwitchAccountResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAuthSwitchAccountResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	return response, nil
+}
+
 // ParseGetAuthUserinfoResponse parses an HTTP response from a GetAuthUserinfoWithResponse call
 func ParseGetAuthUserinfoResponse(rsp *http.Response) (*GetAuthUserinfoResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -105032,6 +108628,721 @@ func ParseDeletePluginsCustomizeTableFieldsFieldResponse(rsp *http.Response) (*D
 	return response, nil
 }
 
+// ParseGetPluginsDatadogConnectionsResponse parses an HTTP response from a GetPluginsDatadogConnectionsWithResponse call
+func ParseGetPluginsDatadogConnectionsResponse(rsp *http.Response) (*GetPluginsDatadogConnectionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPluginsDatadogConnectionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ModelsDatadogConnection
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParsePostPluginsDatadogConnectionsResponse parses an HTTP response from a PostPluginsDatadogConnectionsWithResponse call
+func ParsePostPluginsDatadogConnectionsResponse(rsp *http.Response) (*PostPluginsDatadogConnectionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostPluginsDatadogConnectionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ModelsDatadogConnection
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ModelsDatadogConnection
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseDeletePluginsDatadogConnectionsConnectionIdResponse parses an HTTP response from a DeletePluginsDatadogConnectionsConnectionIdWithResponse call
+func ParseDeletePluginsDatadogConnectionsConnectionIdResponse(rsp *http.Response) (*DeletePluginsDatadogConnectionsConnectionIdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeletePluginsDatadogConnectionsConnectionIdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ModelsDatadogConnection
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 409:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetPluginsDatadogConnectionsConnectionIdResponse parses an HTTP response from a GetPluginsDatadogConnectionsConnectionIdWithResponse call
+func ParseGetPluginsDatadogConnectionsConnectionIdResponse(rsp *http.Response) (*GetPluginsDatadogConnectionsConnectionIdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPluginsDatadogConnectionsConnectionIdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ModelsDatadogConnection
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParsePatchPluginsDatadogConnectionsConnectionIdResponse parses an HTTP response from a PatchPluginsDatadogConnectionsConnectionIdWithResponse call
+func ParsePatchPluginsDatadogConnectionsConnectionIdResponse(rsp *http.Response) (*PatchPluginsDatadogConnectionsConnectionIdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PatchPluginsDatadogConnectionsConnectionIdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ModelsDatadogConnection
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ModelsDatadogConnection
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetPluginsDatadogConnectionsConnectionIdRemoteScopesResponse parses an HTTP response from a GetPluginsDatadogConnectionsConnectionIdRemoteScopesWithResponse call
+func ParseGetPluginsDatadogConnectionsConnectionIdRemoteScopesResponse(rsp *http.Response) (*GetPluginsDatadogConnectionsConnectionIdRemoteScopesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPluginsDatadogConnectionsConnectionIdRemoteScopesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ModelsDsRemoteApiScopeListGithubComApacheDevlakePluginsDatadogModelsIncidentType
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetPluginsDatadogConnectionsConnectionIdScopeConfigsResponse parses an HTTP response from a GetPluginsDatadogConnectionsConnectionIdScopeConfigsWithResponse call
+func ParseGetPluginsDatadogConnectionsConnectionIdScopeConfigsResponse(rsp *http.Response) (*GetPluginsDatadogConnectionsConnectionIdScopeConfigsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPluginsDatadogConnectionsConnectionIdScopeConfigsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []ModelsDatadogScopeConfig
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParsePostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse parses an HTTP response from a PostPluginsDatadogConnectionsConnectionIdScopeConfigsWithResponse call
+func ParsePostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse(rsp *http.Response) (*PostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostPluginsDatadogConnectionsConnectionIdScopeConfigsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ModelsDatadogScopeConfig
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ModelsDatadogScopeConfig
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseDeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse parses an HTTP response from a DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithResponse call
+func ParseDeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse(rsp *http.Response) (*DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeletePluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ModelsDatadogScopeConfig
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse parses an HTTP response from a GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithResponse call
+func ParseGetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse(rsp *http.Response) (*GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ModelsDatadogScopeConfig
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParsePatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse parses an HTTP response from a PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdWithResponse call
+func ParsePatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse(rsp *http.Response) (*PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PatchPluginsDatadogConnectionsConnectionIdScopeConfigsScopeConfigIdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ModelsDatadogScopeConfig
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ModelsDatadogScopeConfig
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParsePutPluginsDatadogConnectionsConnectionIdScopesResponse parses an HTTP response from a PutPluginsDatadogConnectionsConnectionIdScopesWithResponse call
+func ParsePutPluginsDatadogConnectionsConnectionIdScopesResponse(rsp *http.Response) (*PutPluginsDatadogConnectionsConnectionIdScopesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PutPluginsDatadogConnectionsConnectionIdScopesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []DatadogApiScopeDetail
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest []DatadogApiScopeDetail
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetPluginsDatadogConnectionsConnectionIdScopesResponse parses an HTTP response from a GetPluginsDatadogConnectionsConnectionIdScopesWithResponse call
+func ParseGetPluginsDatadogConnectionsConnectionIdScopesResponse(rsp *http.Response) (*GetPluginsDatadogConnectionsConnectionIdScopesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPluginsDatadogConnectionsConnectionIdScopesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []DatadogApiScopeDetail
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseDeletePluginsDatadogConnectionsConnectionIdScopesScopeIdResponse parses an HTTP response from a DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdWithResponse call
+func ParseDeletePluginsDatadogConnectionsConnectionIdScopesScopeIdResponse(rsp *http.Response) (*DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeletePluginsDatadogConnectionsConnectionIdScopesScopeIdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	return response, nil
+}
+
+// ParseGetPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse parses an HTTP response from a GetPluginsDatadogConnectionsConnectionIdScopesScopeIdWithResponse call
+func ParseGetPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse(rsp *http.Response) (*GetPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DatadogApiScopeDetail
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParsePatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse parses an HTTP response from a PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdWithResponse call
+func ParsePatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse(rsp *http.Response) (*PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PatchPluginsDatadogConnectionsConnectionIdScopesScopeIdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DatadogModelsIncidentType
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest DatadogModelsIncidentType
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateResponse parses an HTTP response from a GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateWithResponse call
+func ParseGetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateResponse(rsp *http.Response) (*GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPluginsDatadogConnectionsConnectionIdScopesScopeIdLatestSyncStateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []ModelsLatestSyncState
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesResponse parses an HTTP response from a GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesWithResponse call
+func ParseGetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesResponse(rsp *http.Response) (*GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPluginsDatadogConnectionsConnectionIdSearchRemoteScopesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ModelsDsRemoteApiScopeListGithubComApacheDevlakePluginsDatadogModelsIncidentType
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParsePostPluginsDatadogConnectionsConnectionIdTestResponse parses an HTTP response from a PostPluginsDatadogConnectionsConnectionIdTestWithResponse call
+func ParsePostPluginsDatadogConnectionsConnectionIdTestResponse(rsp *http.Response) (*PostPluginsDatadogConnectionsConnectionIdTestResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostPluginsDatadogConnectionsConnectionIdTestResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SharedApiBody
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest SharedApiBody
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetPluginsDatadogScopeConfigScopeConfigIdProjectsResponse parses an HTTP response from a GetPluginsDatadogScopeConfigScopeConfigIdProjectsWithResponse call
+func ParseGetPluginsDatadogScopeConfigScopeConfigIdProjectsResponse(rsp *http.Response) (*GetPluginsDatadogScopeConfigScopeConfigIdProjectsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPluginsDatadogScopeConfigScopeConfigIdProjectsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]any
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParsePostPluginsDatadogTestResponse parses an HTTP response from a PostPluginsDatadogTestWithResponse call
+func ParsePostPluginsDatadogTestResponse(rsp *http.Response) (*PostPluginsDatadogTestResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostPluginsDatadogTestResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SharedApiBody
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest SharedApiBody
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case rsp.StatusCode == 400:
+		break // No content-type
+
+	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
 // ParseGetPluginsFeishuConnectionsResponse parses an HTTP response from a GetPluginsFeishuConnectionsWithResponse call
 func ParseGetPluginsFeishuConnectionsResponse(rsp *http.Response) (*GetPluginsFeishuConnectionsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -108209,14 +112520,14 @@ func ParsePatchPluginsIncidentioConnectionsConnectionIdScopesScopeIdResponse(rsp
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ModelsIncidentType
+		var dest IncidentioModelsIncidentType
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
-		var dest ModelsIncidentType
+		var dest IncidentioModelsIncidentType
 		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

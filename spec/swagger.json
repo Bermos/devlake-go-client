@@ -224,6 +224,27 @@
                 }
             }
         },
+        "/auth/switch-account": {
+            "get": {
+                "tags": [
+                    "framework/auth"
+                ],
+                "summary": "Sign out at the IdP to sign in with a different account",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "provider name (used when the logout hint cookie is missing)",
+                        "name": "provider",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "303": {
+                        "description": "See Other"
+                    }
+                }
+            }
+        },
         "/auth/userinfo": {
             "get": {
                 "tags": [
@@ -9471,6 +9492,968 @@
                 }
             }
         },
+        "/plugins/datadog/connections": {
+            "get": {
+                "description": "List Datadog connections",
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "list datadog connections",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.DatadogConnection"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Create Datadog connection",
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "create datadog connection",
+                "parameters": [
+                    {
+                        "description": "json body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.DatadogConnection"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.DatadogConnection"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/plugins/datadog/connections/{connectionId}": {
+            "get": {
+                "description": "Get Datadog connection",
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "get datadog connection",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.DatadogConnection"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Delete Datadog connection",
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "delete datadog connection",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.DatadogConnection"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "409": {
+                        "description": "References exist to this connection",
+                        "schema": {
+                            "$ref": "#/definitions/services.BlueprintProjectPairs"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "description": "Patch Datadog connection",
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "patch datadog connection",
+                "parameters": [
+                    {
+                        "description": "json body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.DatadogConnection"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.DatadogConnection"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/plugins/datadog/connections/{connectionId}/remote-scopes": {
+            "get": {
+                "description": "list all available scopes (incident types) for this connection",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "list all available scopes (incident types) for this connection",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "connection ID",
+                        "name": "connectionId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "group ID",
+                        "name": "groupId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "page Token",
+                        "name": "pageToken",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.DsRemoteApiScopeList-github_com_apache_devlake_plugins_datadog_models_IncidentType"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/plugins/datadog/connections/{connectionId}/scope-configs": {
+            "get": {
+                "description": "return all scope configs",
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "return all scope configs",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "connection ID",
+                        "name": "connectionId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "page size, default 50",
+                        "name": "pageSize",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "page size, default 1",
+                        "name": "page",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.DatadogScopeConfig"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "create a scope config for the Datadog plugin",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "create a scope config for the Datadog plugin",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "connection ID",
+                        "name": "connectionId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "scope config",
+                        "name": "scopeConfig",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.DatadogScopeConfig"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.DatadogScopeConfig"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/plugins/datadog/connections/{connectionId}/scope-configs/{scopeConfigId}": {
+            "get": {
+                "description": "return one scope config",
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "return one scope config",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "connection ID",
+                        "name": "connectionId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "scope config ID",
+                        "name": "scopeConfigId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.DatadogScopeConfig"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "delete a scope config",
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "delete a scope config",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "connection ID",
+                        "name": "connectionId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "scope config ID",
+                        "name": "scopeConfigId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.DatadogScopeConfig"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "description": "patch a scope config for the Datadog plugin",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "patch a scope config for the Datadog plugin",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "connection ID",
+                        "name": "connectionId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "scope config ID",
+                        "name": "scopeConfigId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "scope config",
+                        "name": "scopeConfig",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.DatadogScopeConfig"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.DatadogScopeConfig"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/plugins/datadog/connections/{connectionId}/scopes": {
+            "put": {
+                "description": "Create or update datadog incident type",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "create or update datadog incident type",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "connection ID",
+                        "name": "connectionId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "json",
+                        "name": "scope",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_apache_devlake_plugins_datadog_api.PutScopesReqBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/github_com_apache_devlake_plugins_datadog_api.ScopeDetail"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/plugins/datadog/connections/{connectionId}/scopes/": {
+            "get": {
+                "description": "get datadog incident types",
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "get datadog incident types",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "connection ID",
+                        "name": "connectionId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "search term for scope name",
+                        "name": "searchTerm",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "page size, default 50",
+                        "name": "pageSize",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "page size, default 1",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "also return blueprints using these scopes as part of the payload",
+                        "name": "blueprints",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/github_com_apache_devlake_plugins_datadog_api.ScopeDetail"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/plugins/datadog/connections/{connectionId}/scopes/{scopeId}": {
+            "get": {
+                "description": "get one datadog incident type",
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "get one datadog incident type",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "connection ID",
+                        "name": "connectionId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "scope ID",
+                        "name": "scopeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "also return blueprints using this scope as part of the payload",
+                        "name": "blueprints",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_apache_devlake_plugins_datadog_api.ScopeDetail"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "delete data associated with plugin scope",
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "delete plugin data associated with the scope and optionally the scope itself",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "connection ID",
+                        "name": "connectionId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "scope ID",
+                        "name": "scopeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Only delete the scope data, not the scope itself",
+                        "name": "delete_data_only",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "409": {
+                        "description": "References exist to this scope",
+                        "schema": {
+                            "$ref": "#/definitions/api.ScopeRefDoc"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "description": "patch to datadog incident type",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "patch to datadog incident type",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "connection ID",
+                        "name": "connectionId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "scope ID",
+                        "name": "scopeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "json",
+                        "name": "scope",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_apache_devlake_plugins_datadog_models.IncidentType"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_apache_devlake_plugins_datadog_models.IncidentType"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/plugins/datadog/connections/{connectionId}/scopes/{scopeId}/latest-sync-state": {
+            "get": {
+                "description": "get one datadog incident type's latest sync state",
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "get one datadog incident type's latest sync state",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "connection ID",
+                        "name": "connectionId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "scope ID",
+                        "name": "scopeId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.LatestSyncState"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/plugins/datadog/connections/{connectionId}/search-remote-scopes": {
+            "get": {
+                "description": "searches incident types by name",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "searches incident types by name",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "connection ID",
+                        "name": "connectionId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "search",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "page size per page",
+                        "name": "pageSize",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/models.DsRemoteApiScopeList-github_com_apache_devlake_plugins_datadog_models_IncidentType"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/plugins/datadog/connections/{connectionId}/test": {
+            "post": {
+                "description": "Test Datadog Connection",
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "test datadog connection",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "connection ID",
+                        "name": "connectionId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/plugins/datadog/scope-config/{scopeConfigId}/projects": {
+            "get": {
+                "description": "return projects using a scope config",
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "return projects using a scope config",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "scope config ID",
+                        "name": "scopeConfigId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/plugins/datadog/test": {
+            "post": {
+                "description": "Test Datadog Connection",
+                "tags": [
+                    "plugins/datadog"
+                ],
+                "summary": "test datadog connection",
+                "parameters": [
+                    {
+                        "description": "json body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.DatadogConn"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/shared.ApiBody"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
         "/plugins/feishu/connections": {
             "get": {
                 "description": "Get all feishu connections",
@@ -13602,7 +14585,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/models.IncidentType"
+                            "$ref": "#/definitions/github_com_apache_devlake_plugins_incidentio_models.IncidentType"
                         }
                     }
                 ],
@@ -13610,7 +14593,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.IncidentType"
+                            "$ref": "#/definitions/github_com_apache_devlake_plugins_incidentio_models.IncidentType"
                         }
                     },
                     "400": {
@@ -28684,6 +29667,10 @@
         "auth.Methods": {
             "type": "object",
             "properties": {
+                "accessRequestUrl": {
+                    "description": "AccessRequestURL tells rejected users where to request access.",
+                    "type": "string"
+                },
                 "apiKey": {
                     "$ref": "#/definitions/auth.APIKey"
                 },
@@ -28984,6 +29971,70 @@
                 }
             }
         },
+        "github_com_apache_devlake_plugins_datadog_api.PutScopesReqBody": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_apache_devlake_plugins_datadog_models.IncidentType"
+                    }
+                }
+            }
+        },
+        "github_com_apache_devlake_plugins_datadog_api.ScopeDetail": {
+            "type": "object",
+            "properties": {
+                "blueprints": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.Blueprint"
+                    }
+                },
+                "scope": {
+                    "$ref": "#/definitions/github_com_apache_devlake_plugins_datadog_models.IncidentType"
+                },
+                "scopeConfig": {
+                    "$ref": "#/definitions/models.DatadogScopeConfig"
+                }
+            }
+        },
+        "github_com_apache_devlake_plugins_datadog_models.IncidentType": {
+            "type": "object",
+            "required": [
+                "connectionId"
+            ],
+            "properties": {
+                "connectionId": {
+                    "type": "integer"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "createdDate": {
+                    "description": "CreatedDate is when the type was created in Datadog, as opposed to\nwhen DevLake first saw it.",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isDefault": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "prefix": {
+                    "type": "string"
+                },
+                "scopeConfigId": {
+                    "type": "integer"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
         "github_com_apache_devlake_plugins_github_api.PutScopesReqBody": {
             "type": "object",
             "properties": {
@@ -29151,10 +30202,36 @@
                     }
                 },
                 "scope": {
-                    "$ref": "#/definitions/models.IncidentType"
+                    "$ref": "#/definitions/github_com_apache_devlake_plugins_incidentio_models.IncidentType"
                 },
                 "scopeConfig": {
                     "$ref": "#/definitions/models.IncidentioScopeConfig"
+                }
+            }
+        },
+        "github_com_apache_devlake_plugins_incidentio_models.IncidentType": {
+            "type": "object",
+            "required": [
+                "connectionId"
+            ],
+            "properties": {
+                "connectionId": {
+                    "type": "integer"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "scopeConfigId": {
+                    "type": "integer"
+                },
+                "updatedAt": {
+                    "type": "string"
                 }
             }
         },
@@ -31133,6 +32210,130 @@
                 }
             }
         },
+        "models.DatadogConn": {
+            "type": "object",
+            "required": [
+                "apiKey",
+                "applicationKey",
+                "endpoint"
+            ],
+            "properties": {
+                "apiKey": {
+                    "type": "string"
+                },
+                "applicationKey": {
+                    "type": "string"
+                },
+                "endpoint": {
+                    "type": "string"
+                },
+                "proxy": {
+                    "type": "string"
+                },
+                "rateLimitPerHour": {
+                    "type": "integer"
+                },
+                "webUrl": {
+                    "description": "WebUrl is the organization's Datadog UI origin, e.g.\nhttps://app.datadoghq.com. The API returns no incident permalink, so\nthis is what makes a domain issue clickable. Optional.",
+                    "type": "string"
+                }
+            }
+        },
+        "models.DatadogConnection": {
+            "type": "object",
+            "required": [
+                "apiKey",
+                "applicationKey",
+                "endpoint",
+                "name"
+            ],
+            "properties": {
+                "apiKey": {
+                    "type": "string"
+                },
+                "applicationKey": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "endpoint": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "proxy": {
+                    "type": "string"
+                },
+                "rateLimitPerHour": {
+                    "type": "integer"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "webUrl": {
+                    "description": "WebUrl is the organization's Datadog UI origin, e.g.\nhttps://app.datadoghq.com. The API returns no incident permalink, so\nthis is what makes a domain issue clickable. Optional.",
+                    "type": "string"
+                }
+            }
+        },
+        "models.DatadogScopeConfig": {
+            "type": "object",
+            "required": [
+                "connectionId",
+                "name"
+            ],
+            "properties": {
+                "componentField": {
+                    "description": "ComponentField names the Datadog incident custom field whose value\nbecomes the domain issue's Component, e.g. \"services\" or a\nteam-defined \"area\" field. Empty leaves Component unset.",
+                    "type": "string"
+                },
+                "connectionId": {
+                    "type": "integer"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "entities": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "severityField": {
+                    "description": "SeverityField overrides Datadog's native SEV severity with a custom\nfield, for organizations that record judged impact separately from\nthe severity a paging monitor assigned.",
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.DsRemoteApiScopeList-github_com_apache_devlake_plugins_datadog_models_IncidentType": {
+            "type": "object",
+            "properties": {
+                "children": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.DsRemoteApiScopeListEntry-github_com_apache_devlake_plugins_datadog_models_IncidentType"
+                    }
+                },
+                "count": {
+                    "description": "Count is the total number of matching scopes (search only, omitted if the plugin doesn't know it)",
+                    "type": "integer"
+                }
+            }
+        },
         "models.DsRemoteApiScopeList-github_com_apache_devlake_plugins_opsgenie_models_Service": {
             "type": "object",
             "properties": {
@@ -31340,6 +32541,29 @@
                 "count": {
                     "description": "Count is the total number of matching scopes (search only, omitted if the plugin doesn't know it)",
                     "type": "integer"
+                }
+            }
+        },
+        "models.DsRemoteApiScopeListEntry-github_com_apache_devlake_plugins_datadog_models_IncidentType": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/github_com_apache_devlake_plugins_datadog_models.IncidentType"
+                },
+                "fullName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "parentId": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
                 }
             }
         },
@@ -32477,32 +33701,6 @@
                 },
                 "totalReal": {
                     "type": "number"
-                }
-            }
-        },
-        "models.IncidentType": {
-            "type": "object",
-            "required": [
-                "connectionId"
-            ],
-            "properties": {
-                "connectionId": {
-                    "type": "integer"
-                },
-                "createdAt": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "scopeConfigId": {
-                    "type": "integer"
-                },
-                "updatedAt": {
-                    "type": "string"
                 }
             }
         },
