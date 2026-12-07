@@ -143,9 +143,13 @@ Repository settings:
   "Run workflow" on `Release` always works).
 - `AUTO_MERGE_UPDATES` variable = `true` enables auto-merge on update PRs
   (also enable "Allow auto-merge").
-- `DEVLAKE_BOT_TOKEN` secret (optional): a fine-grained PAT with contents and
-  pull request write access. PRs opened with the default token do not trigger
-  CI (tests still run inside the update workflow).
+- `DEVLAKE_BOT_TOKEN` secret (optional): a fine-grained PAT for this repo with
+  Contents and Pull requests read/write access. PRs opened with the default
+  token do not trigger CI (tests still run inside the update workflow).
+- Without `DEVLAKE_BOT_TOKEN`, enable Settings → Actions → General → Workflow
+  permissions → "Allow GitHub Actions to create and approve pull requests",
+  or the update workflow fails with "GitHub Actions is not permitted to create
+  or approve pull requests".
 
 ## Development
 
